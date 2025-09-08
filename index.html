@@ -1,0 +1,3456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JurnalKu - SD Negeri 004 Sekupang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        .habit-icon {
+            transition: all 0.3s ease;
+        }
+        .habit-icon:hover {
+            transform: scale(1.1);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .report-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .grade-excellent { background: #10b981; }
+        .grade-good { background: #f59e0b; }
+        .grade-poor { background: #ef4444; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-400 via-purple-500 to-pink-400 min-h-screen">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">JurnalKu</h1>
+                <p class="text-gray-800">SD Negeri 004 Sekupang</p>
+                <p class="font-bold text-gray-600">"Membangun Karakter Positif Setiap Hari"</p>
+                <div class="w-40 h-40 mx-auto mb-4">
+                   <img src="Logo Kaih.png" alt="Logo Kaih.png">
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="text" id="loginName" placeholder="Nama" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <input type="password" id="loginPassword" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                
+                <button onclick="login()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition duration-300">
+                    Masuk
+                </button>
+                
+                <div class="text-center space-y-2">
+                    <p class="text-gray-600">Belum punya akun?</p>
+                    <button onclick="showRegisterStudent()" class="text-blue-500 hover:text-blue-700 font-semibold">Buat Akun Siswa</button>
+                    <span class="text-gray-400">|</span>
+                    <button onclick="showRegisterTeacher()" class="text-green-500 hover:text-green-700 font-semibold">Buat Akun Guru</button>
+                </div>
+                
+                <button onclick="resetAllData()" class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2 rounded-lg transition duration-300 text-sm">
+                    Reset Semua Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Registration -->
+    <div id="registerStudentPage" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">Daftar Akun Siswa</h2>
+            
+            <div class="space-y-4">
+                <input type="text" id="studentName" placeholder="Nama Lengkap" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                
+                <select id="studentClass" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">Pilih Kelas</option>
+                    <option value="1A">1A</option><option value="1B">1B</option><option value="1C">1C</option><option value="1D">1D</option>
+                    <option value="2A">2A</option><option value="2B">2B</option><option value="2C">2C</option><option value="2D">2D</option>
+                    <option value="3A">3A</option><option value="3B">3B</option><option value="3C">3C</option><option value="3D">3D</option>
+                    <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option><option value="4D">4D</option>
+                    <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option><option value="5D">5D</option>
+                    <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option><option value="6D">6D</option>
+                </select>
+                
+                <input type="password" id="studentPassword" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                
+                <button onclick="registerStudent()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition duration-300">
+                    Daftar
+                </button>
+                
+                <button onclick="showLogin()" class="w-full bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 rounded-lg transition duration-300">
+                    Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Registration -->
+    <div id="registerTeacherPage" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">Daftar Akun Guru</h2>
+            
+            <div class="space-y-4">
+                <input type="text" id="teacherName" placeholder="Nama Lengkap" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                
+                <select id="teacherClass" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                    <option value="">Wali Kelas</option>
+                    <option value="1A">1A</option><option value="1B">1B</option><option value="1C">1C</option><option value="1D">1D</option>
+                    <option value="2A">2A</option><option value="2B">2B</option><option value="2C">2C</option><option value="2D">2D</option>
+                    <option value="3A">3A</option><option value="3B">3B</option><option value="3C">3C</option><option value="3D">3D</option>
+                    <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option><option value="4D">4D</option>
+                    <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option><option value="5D">5D</option>
+                    <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option><option value="6D">6D</option>
+                </select>
+                
+                <input type="password" id="teacherPassword" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                
+                <button onclick="registerTeacher()" class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-3 rounded-lg transition duration-300">
+                    Daftar
+                </button>
+                
+                <button onclick="showLogin()" class="w-full bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 rounded-lg transition duration-300">
+                    Kembali
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="min-h-screen p-4 hidden">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Selamat Datang, <span id="studentWelcome"></span>!</h1>
+                        <p class="text-gray-600">Kelas <span id="studentClassDisplay"></span></p>
+                    </div>
+                    <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button onclick="showStudentWeeklyReport()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📊 Laporan Mingguan Saya
+                    </button>
+                    <button onclick="showStudentMonthlyReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📈 Laporan Bulanan Saya
+                    </button>
+                    <button onclick="showStudentHabitReport()" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        🎓 Rapor Kebiasaan Saya
+                    </button>
+                    <button onclick="showMyJournal()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📝 Jurnal Saya
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-2xl p-6">
+                <h2 class="text-xl font-bold text-center mb-8 text-gray-800">7 Kebiasaan Anak Indonesia Hebat</h2>
+                
+                <div id="habitGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Habit icons will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Dashboard -->
+    <div id="teacherDashboard" class="min-h-screen p-4 hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Dashboard Guru - <span id="teacherWelcome"></span></h1>
+                        <p class="text-gray-600">Wali Kelas <span id="teacherClassDisplay"></span></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="showStudentReports()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📊 Laporan Siswa
+                        </button>
+                        <button onclick="showClassChart()" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📊 Grafik Kelas
+                        </button>
+                        <button onclick="exportClassData()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📄 Export Data
+                        </button>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">📋 Laporan Guru</h2>
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button onclick="showWeeklyReport()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📊 Laporan Mingguan
+                    </button>
+                    <button onclick="showMonthlyReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📈 Laporan Bulanan
+                    </button>
+                    <button onclick="showHabitReport()" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        🎓 Rapor Kebiasaan
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-2xl p-6">
+                <h2 class="text-xl font-bold mb-6 text-gray-800">Rekap Data Siswa</h2>
+                
+                <div class="mb-4">
+                    <select id="classFilter" onchange="filterByClass()" class="p-2 border border-gray-300 rounded-lg">
+                        <option value="">Semua Kelas</option>
+                        <option value="1A">1A</option><option value="1B">1B</option><option value="1C">1C</option><option value="1D">1D</option>
+                        <option value="2A">2A</option><option value="2B">2B</option><option value="2C">2C</option><option value="2D">2D</option>
+                        <option value="3A">3A</option><option value="3B">3B</option><option value="3C">3C</option><option value="3D">3D</option>
+                        <option value="4A">4A</option><option value="4B">4B</option><option value="4C">4C</option><option value="4D">4D</option>
+                        <option value="5A">5A</option><option value="5B">5B</option><option value="5C">5C</option><option value="5D">5D</option>
+                        <option value="6A">6A</option><option value="6B">6B</option><option value="6C">6C</option><option value="6D">6D</option>
+                    </select>
+                </div>
+                
+                <div id="studentRecapData" class="overflow-x-auto">
+                    <p class="text-gray-500 text-center py-8">Belum ada data jurnal siswa</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Report Modal -->
+    <div id="weeklyReportModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">📊 Laporan Mingguan</h3>
+                <div class="flex gap-2">
+                    <div id="weeklyExportButtons" class="flex gap-2 hidden">
+                        <button onclick="exportWeeklyPDF()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📄 Export PDF
+                        </button>
+                        <button onclick="exportWeeklyExcel()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📊 Export Excel
+                        </button>
+                    </div>
+                    <button onclick="closeWeeklyReport()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Minggu</label>
+                <div class="flex gap-4">
+                    <input type="date" id="weekStartDate" class="p-2 border border-gray-300 rounded-lg">
+                    <span class="self-center">sampai</span>
+                    <input type="date" id="weekEndDate" class="p-2 border border-gray-300 rounded-lg">
+                    <button onclick="generateWeeklyReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        Generate
+                    </button>
+                </div>
+            </div>
+            
+            <div id="weeklyReportContent"></div>
+        </div>
+    </div>
+
+    <!-- Monthly Report Modal -->
+    <div id="monthlyReportModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">📈 Laporan Bulanan</h3>
+                <div class="flex gap-2">
+                    <div id="monthlyExportButtons" class="flex gap-2 hidden">
+                        <button onclick="exportMonthlyPDF()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📄 Export PDF
+                        </button>
+                        <button onclick="exportMonthlyExcel()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📊 Export Excel
+                        </button>
+                    </div>
+                    <button onclick="closeMonthlyReport()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Bulan</label>
+                <div class="flex gap-4">
+                    <input type="month" id="monthSelect" class="p-2 border border-gray-300 rounded-lg">
+                    <button onclick="generateMonthlyReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        Generate
+                    </button>
+                </div>
+            </div>
+            
+            <div id="monthlyReportContent"></div>
+        </div>
+    </div>
+
+    <!-- Habit Report Modal -->
+    <div id="habitReportModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">🎓 Rapor Kebiasaan Bulanan</h3>
+                <div class="flex gap-2">
+                    <div id="habitExportButtons" class="flex gap-2 hidden">
+                        <button onclick="exportHabitReportPDF()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                            📄 Export PDF
+                        </button>
+                    </div>
+                    <button onclick="closeHabitReport()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Bulan untuk Rapor</label>
+                <div class="flex gap-4">
+                    <input type="month" id="habitReportMonth" class="p-2 border border-gray-300 rounded-lg">
+                    <button onclick="generateHabitReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        Generate Rapor
+                    </button>
+                </div>
+            </div>
+            
+            <div id="habitReportContent"></div>
+        </div>
+    </div>
+
+    <!-- My Journal Modal -->
+    <div id="myJournalModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">📝 Jurnal Saya</h3>
+                <button onclick="closeMyJournal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <div id="myJournalContent"></div>
+        </div>
+    </div>
+
+    <!-- Student Reports Modal -->
+    <div id="studentReportsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">📊 Laporan Siswa</h3>
+                <button onclick="closeStudentReports()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Siswa</label>
+                <select id="studentSelect" onchange="loadSelectedStudentReports()" class="p-2 border border-gray-300 rounded-lg">
+                    <option value="">Pilih Siswa</option>
+                </select>
+            </div>
+            
+            <div id="selectedStudentInfo" class="mb-6 hidden">
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h4 class="font-semibold mb-2">Informasi Siswa</h4>
+                    <div id="studentInfoContent"></div>
+                </div>
+            </div>
+            
+            <div id="studentReportButtons" class="mb-6 hidden">
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button onclick="generateStudentWeeklyReport()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📊 Laporan Mingguan
+                    </button>
+                    <button onclick="generateStudentMonthlyReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📈 Laporan Bulanan
+                    </button>
+                    <button onclick="generateStudentHabitReport()" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        🎓 Rapor Kebiasaan
+                    </button>
+                    <button onclick="exportStudentData()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        📄 Export Data Siswa
+                    </button>
+                </div>
+            </div>
+            
+            <div id="studentReportContent"></div>
+        </div>
+    </div>
+
+    <!-- Class Chart Modal -->
+    <div id="classChartModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">📊 Grafik Persentase Kebiasaan Kelas</h3>
+                <button onclick="closeClassChart()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Periode</label>
+                <div class="flex gap-4">
+                    <input type="date" id="chartStartDate" class="p-2 border border-gray-300 rounded-lg">
+                    <span class="self-center">sampai</span>
+                    <input type="date" id="chartEndDate" class="p-2 border border-gray-300 rounded-lg">
+                    <button onclick="generateClassChart()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300">
+                        Generate Chart
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <canvas id="habitChart" width="400" height="300"></canvas>
+                <canvas id="classComparisonChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Habit Form Modal -->
+    <div id="habitModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="habitTitle" class="text-xl font-bold text-gray-800"></h3>
+                <button onclick="closeHabitForm()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <div id="habitFormContent"></div>
+            
+            <div class="flex gap-4 mt-6">
+                <button onclick="saveHabitData()" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-lg transition duration-300">
+                    Simpan
+                </button>
+                <button onclick="closeHabitForm()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 rounded-lg transition duration-300">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentHabit = null;
+        let habitChart = null;
+        let classChart = null;
+
+        // Initialize app
+        function initApp() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                if (currentUser.type === 'student') {
+                    showStudentDashboard();
+                } else {
+                    showTeacherDashboard();
+                }
+            } else {
+                showLogin();
+            }
+        }
+
+        // Navigation functions
+        function showLogin() {
+            hideAllPages();
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        function showRegisterStudent() {
+            hideAllPages();
+            document.getElementById('registerStudentPage').classList.remove('hidden');
+        }
+
+        function showRegisterTeacher() {
+            hideAllPages();
+            document.getElementById('registerTeacherPage').classList.remove('hidden');
+        }
+
+        function showStudentDashboard() {
+            hideAllPages();
+            document.getElementById('studentDashboard').classList.remove('hidden');
+            document.getElementById('studentWelcome').textContent = currentUser.name;
+            document.getElementById('studentClassDisplay').textContent = currentUser.class;
+            updateHabitGrid();
+        }
+
+        function showTeacherDashboard() {
+            hideAllPages();
+            document.getElementById('teacherDashboard').classList.remove('hidden');
+            document.getElementById('teacherWelcome').textContent = currentUser.name;
+            document.getElementById('teacherClassDisplay').textContent = currentUser.class;
+            loadStudentRecapData();
+        }
+
+        function hideAllPages() {
+            const pages = ['loginPage', 'registerStudentPage', 'registerTeacherPage', 'studentDashboard', 'teacherDashboard'];
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+        }
+
+        // Authentication functions
+        function registerStudent() {
+            const name = document.getElementById('studentName').value;
+            const studentClass = document.getElementById('studentClass').value;
+            const password = document.getElementById('studentPassword').value;
+
+            if (!name || !studentClass || !password) {
+                alert('Mohon lengkapi semua data!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const existingUser = users.find(u => u.name === name && u.type === 'student');
+            
+            if (existingUser) {
+                alert('Nama siswa sudah terdaftar!');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                class: studentClass,
+                password: password,
+                type: 'student'
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            alert('Akun siswa berhasil dibuat!');
+            showLogin();
+        }
+
+        function registerTeacher() {
+            const name = document.getElementById('teacherName').value;
+            const teacherClass = document.getElementById('teacherClass').value;
+            const password = document.getElementById('teacherPassword').value;
+
+            if (!name || !teacherClass || !password) {
+                alert('Mohon lengkapi semua data!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const existingUser = users.find(u => u.name === name && u.type === 'teacher');
+            
+            if (existingUser) {
+                alert('Nama guru sudah terdaftar!');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                class: teacherClass,
+                password: password,
+                type: 'teacher'
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            alert('Akun guru berhasil dibuat!');
+            showLogin();
+        }
+
+        function login() {
+            const name = document.getElementById('loginName').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!name || !password) {
+                alert('Mohon masukkan nama dan password!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.name === name && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                if (user.type === 'student') {
+                    showStudentDashboard();
+                } else {
+                    showTeacherDashboard();
+                }
+            } else {
+                alert('Nama atau password salah!');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showLogin();
+        }
+
+        function resetAllData() {
+            if (confirm('Apakah Anda yakin ingin menghapus semua data? Tindakan ini tidak dapat dibatalkan.')) {
+                // Clear all localStorage data
+                localStorage.clear();
+                
+                // Reset current user
+                currentUser = null;
+                
+                // Clear all form inputs
+                document.getElementById('loginName').value = '';
+                document.getElementById('loginPassword').value = '';
+                
+                alert('Semua data berhasil dihapus!');
+                
+                // Show login page
+                showLogin();
+            }
+        }
+
+        // Report functions
+        function showWeeklyReport() {
+            document.getElementById('weeklyReportModal').classList.remove('hidden');
+            // Set default dates (current week)
+            const today = new Date();
+            const monday = new Date(today.setDate(today.getDate() - today.getDay() + 1));
+            const sunday = new Date(today.setDate(today.getDate() - today.getDay() + 7));
+            
+            document.getElementById('weekStartDate').value = monday.toISOString().split('T')[0];
+            document.getElementById('weekEndDate').value = sunday.toISOString().split('T')[0];
+            
+            // Show export buttons only for teachers
+            if (currentUser && currentUser.type === 'teacher') {
+                document.getElementById('weeklyExportButtons').classList.remove('hidden');
+                // Generate report for all students in teacher's class
+                generateTeacherWeeklyReport();
+            }
+        }
+
+        function showStudentWeeklyReport() {
+            document.getElementById('weeklyReportModal').classList.remove('hidden');
+            // Set default dates (current week)
+            const today = new Date();
+            const monday = new Date(today.setDate(today.getDate() - today.getDay() + 1));
+            const sunday = new Date(today.setDate(today.getDate() - today.getDay() + 7));
+            
+            document.getElementById('weekStartDate').value = monday.toISOString().split('T')[0];
+            document.getElementById('weekEndDate').value = sunday.toISOString().split('T')[0];
+            
+            // Hide export buttons for students
+            document.getElementById('weeklyExportButtons').classList.add('hidden');
+        }
+
+        function closeWeeklyReport() {
+            document.getElementById('weeklyReportModal').classList.add('hidden');
+        }
+
+        function generateWeeklyReport() {
+            if (currentUser.type === 'teacher') {
+                generateTeacherWeeklyReport();
+            } else {
+                generateStudentWeeklyReportSelf();
+            }
+        }
+
+        function generateTeacherWeeklyReport() {
+            const startDate = document.getElementById('weekStartDate').value;
+            const endDate = document.getElementById('weekEndDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Mohon pilih tanggal mulai dan akhir!');
+                return;
+            }
+
+            // Get all students in teacher's class
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+            
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-2xl font-bold mb-4">📝 Laporan Mingguan Kelas ${currentUser.class}</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><strong>Guru:</strong> ${currentUser.name}</div>
+                        <div><strong>Kelas:</strong> ${currentUser.class}</div>
+                        <div><strong>Periode:</strong> ${new Date(startDate).toLocaleDateString('id-ID')} - ${new Date(endDate).toLocaleDateString('id-ID')}</div>
+                        <div><strong>Jumlah Siswa:</strong> ${students.length}</div>
+                    </div>
+                </div>
+            `;
+
+            if (students.length === 0) {
+                reportHTML += '<p class="text-gray-500 text-center py-8">Tidak ada siswa di kelas ini</p>';
+            } else {
+                reportHTML += `
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border border-gray-300 p-3">Nama Siswa</th>
+                                    <th class="border border-gray-300 p-3">Total Entri</th>
+                                    <th class="border border-gray-300 p-3">Bangun Pagi</th>
+                                    <th class="border border-gray-300 p-3">Beribadah</th>
+                                    <th class="border border-gray-300 p-3">Berolahraga</th>
+                                    <th class="border border-gray-300 p-3">Makan Sehat</th>
+                                    <th class="border border-gray-300 p-3">Gemar Belajar</th>
+                                    <th class="border border-gray-300 p-3">Bermasyarakat</th>
+                                    <th class="border border-gray-300 p-3">Tidur Cepat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                students.forEach(student => {
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    // Filter data by date range
+                    const weekData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    weekData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+
+                    reportHTML += `
+                        <tr>
+                            <td class="border border-gray-300 p-3">${student.name}</td>
+                            <td class="border border-gray-300 p-3 text-center">${weekData.length}</td>
+                            <td class="border border-gray-300 p-3 text-center">${habitCounts.bangunPagi}/7</td>
+                            <td class="border border-gray-300 p-3 text-center">${habitCounts.beribadah}/7</td>
+                            <td class="border border-gray-300 p-3 text-center">${habitCounts.berolahraga}/7</td>
+                            <td class="border border-gray-300 p-3 text-center">${habitCounts.makanSehat}/7</td>
+                            <td class="border border-gray-300 p-3 text-center">${habitCounts.gemarBelajar}/7</td>
+                            <td class="border border-gray-300 p-3 text-center">${habitCounts.bermasyarakat}/7</td>
+                            <td class="border border-gray-300 p-3 text-center">${habitCounts.tidurCepat}/7</td>
+                        </tr>
+                    `;
+                });
+
+                reportHTML += '</tbody></table></div>';
+            }
+
+            document.getElementById('weeklyReportContent').innerHTML = reportHTML;
+        }
+
+        function generateStudentWeeklyReportSelf() {
+            const startDate = document.getElementById('weekStartDate').value;
+            const endDate = document.getElementById('weekEndDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Mohon pilih tanggal mulai dan akhir!');
+                return;
+            }
+
+            const journalKey = `journal_${currentUser.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            // Filter data by date range
+            const weekData = journalData.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+            });
+
+            const habitCounts = {
+                'bangunPagi': 0,
+                'beribadah': 0,
+                'berolahraga': 0,
+                'makanSehat': 0,
+                'gemarBelajar': 0,
+                'bermasyarakat': 0,
+                'tidurCepat': 0
+            };
+
+            const habitNames = {
+                'bangunPagi': '☀️ Bangun Pagi',
+                'beribadah': '🙏 Beribadah',
+                'berolahraga': '🏃 Berolahraga',
+                'makanSehat': '🍎 Makan Sehat',
+                'gemarBelajar': '📚 Gemar Belajar',
+                'bermasyarakat': '👨‍👩‍👧‍👦 Bermasyarakat',
+                'tidurCepat': '😴 Tidur Cepat'
+            };
+
+            // Count habits
+            weekData.forEach(entry => {
+                if (habitCounts.hasOwnProperty(entry.habit)) {
+                    habitCounts[entry.habit]++;
+                }
+            });
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-2xl font-bold mb-4">📝 Laporan Mingguan</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><strong>Nama Siswa:</strong> ${currentUser.name}</div>
+                        <div><strong>Kelas:</strong> ${currentUser.class}</div>
+                        <div><strong>Periode:</strong> ${new Date(startDate).toLocaleDateString('id-ID')} - ${new Date(endDate).toLocaleDateString('id-ID')}</div>
+                        <div><strong>Total Entri:</strong> ${weekData.length}</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            `;
+
+            Object.keys(habitCounts).forEach(habit => {
+                const count = habitCounts[habit];
+                const percentage = Math.round((count / 7) * 100);
+                const gradeClass = percentage >= 80 ? 'grade-excellent' : percentage >= 60 ? 'grade-good' : 'grade-poor';
+                
+                reportHTML += `
+                    <div class="border rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="font-semibold">${habitNames[habit]}</h5>
+                            <span class="${gradeClass} text-white px-2 py-1 rounded text-sm">${count}/7 hari</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">${percentage}% tercapai</p>
+                    </div>
+                `;
+            });
+
+            reportHTML += `
+                </div>
+                
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <h5 class="font-semibold mb-2">📌 Refleksi Mingguan</h5>
+                    <div class="space-y-2">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Hal terbaik minggu ini:</label>
+                            <textarea id="weeklyBest" class="w-full p-2 border border-gray-300 rounded-lg" rows="2" placeholder="Contoh: Aku berhasil bangun pagi setiap hari dan membantu ibu di rumah"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Yang ingin diperbaiki minggu depan:</label>
+                            <textarea id="weeklyImprove" class="w-full p-2 border border-gray-300 rounded-lg" rows="2" placeholder="Contoh: Ingin lebih konsisten berolahraga dan makan sayur"></textarea>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('weeklyReportContent').innerHTML = reportHTML;
+        }
+
+        function showMonthlyReport() {
+            document.getElementById('monthlyReportModal').classList.remove('hidden');
+            // Set default month (current month)
+            const today = new Date();
+            const currentMonth = today.toISOString().slice(0, 7);
+            document.getElementById('monthSelect').value = currentMonth;
+            
+            // Show export buttons only for teachers
+            if (currentUser && currentUser.type === 'teacher') {
+                document.getElementById('monthlyExportButtons').classList.remove('hidden');
+                // Generate report for all students in teacher's class
+                generateTeacherMonthlyReport();
+            }
+        }
+
+        function showStudentMonthlyReport() {
+            document.getElementById('monthlyReportModal').classList.remove('hidden');
+            // Set default month (current month)
+            const today = new Date();
+            const currentMonth = today.toISOString().slice(0, 7);
+            document.getElementById('monthSelect').value = currentMonth;
+            
+            // Hide export buttons for students
+            document.getElementById('monthlyExportButtons').classList.add('hidden');
+        }
+
+        function closeMonthlyReport() {
+            document.getElementById('monthlyReportModal').classList.add('hidden');
+        }
+
+        function generateMonthlyReport() {
+            if (currentUser.type === 'teacher') {
+                generateTeacherMonthlyReport();
+            } else {
+                generateStudentMonthlyReportSelf();
+            }
+        }
+
+        function generateTeacherMonthlyReport() {
+            const selectedMonth = document.getElementById('monthSelect').value;
+            
+            if (!selectedMonth) {
+                alert('Mohon pilih bulan!');
+                return;
+            }
+
+            const [year, month] = selectedMonth.split('-');
+            const daysInMonth = new Date(year, month, 0).getDate();
+            
+            // Get all students in teacher's class
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+            
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-2xl font-bold mb-4">📈 Laporan Bulanan Kelas ${currentUser.class}</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><strong>Guru:</strong> ${currentUser.name}</div>
+                        <div><strong>Kelas:</strong> ${currentUser.class}</div>
+                        <div><strong>Bulan:</strong> ${monthNames[month-1]} ${year}</div>
+                        <div><strong>Jumlah Siswa:</strong> ${students.length}</div>
+                    </div>
+                </div>
+            `;
+
+            if (students.length === 0) {
+                reportHTML += '<p class="text-gray-500 text-center py-8">Tidak ada siswa di kelas ini</p>';
+            } else {
+                reportHTML += `
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border border-gray-300 p-3">Nama Siswa</th>
+                                    <th class="border border-gray-300 p-3">Total Entri</th>
+                                    <th class="border border-gray-300 p-3">Bangun Pagi (%)</th>
+                                    <th class="border border-gray-300 p-3">Beribadah (%)</th>
+                                    <th class="border border-gray-300 p-3">Berolahraga (%)</th>
+                                    <th class="border border-gray-300 p-3">Makan Sehat (%)</th>
+                                    <th class="border border-gray-300 p-3">Gemar Belajar (%)</th>
+                                    <th class="border border-gray-300 p-3">Bermasyarakat (%)</th>
+                                    <th class="border border-gray-300 p-3">Tidur Cepat (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                students.forEach(student => {
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    // Filter data by month
+                    const monthData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    monthData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+
+                    reportHTML += `
+                        <tr>
+                            <td class="border border-gray-300 p-3">${student.name}</td>
+                            <td class="border border-gray-300 p-3 text-center">${monthData.length}</td>
+                            <td class="border border-gray-300 p-3 text-center">${Math.round((habitCounts.bangunPagi / daysInMonth) * 100)}%</td>
+                            <td class="border border-gray-300 p-3 text-center">${Math.round((habitCounts.beribadah / daysInMonth) * 100)}%</td>
+                            <td class="border border-gray-300 p-3 text-center">${Math.round((habitCounts.berolahraga / daysInMonth) * 100)}%</td>
+                            <td class="border border-gray-300 p-3 text-center">${Math.round((habitCounts.makanSehat / daysInMonth) * 100)}%</td>
+                            <td class="border border-gray-300 p-3 text-center">${Math.round((habitCounts.gemarBelajar / daysInMonth) * 100)}%</td>
+                            <td class="border border-gray-300 p-3 text-center">${Math.round((habitCounts.bermasyarakat / daysInMonth) * 100)}%</td>
+                            <td class="border border-gray-300 p-3 text-center">${Math.round((habitCounts.tidurCepat / daysInMonth) * 100)}%</td>
+                        </tr>
+                    `;
+                });
+
+                reportHTML += '</tbody></table></div>';
+            }
+
+            document.getElementById('monthlyReportContent').innerHTML = reportHTML;
+        }
+
+        function generateStudentMonthlyReportSelf() {
+            const selectedMonth = document.getElementById('monthSelect').value;
+            
+            if (!selectedMonth) {
+                alert('Mohon pilih bulan!');
+                return;
+            }
+
+            const [year, month] = selectedMonth.split('-');
+            const daysInMonth = new Date(year, month, 0).getDate();
+            
+            const journalKey = `journal_${currentUser.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            // Filter data by month
+            const monthData = journalData.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+            });
+
+            const habitCounts = {
+                'bangunPagi': 0,
+                'beribadah': 0,
+                'berolahraga': 0,
+                'makanSehat': 0,
+                'gemarBelajar': 0,
+                'bermasyarakat': 0,
+                'tidurCepat': 0
+            };
+
+            const habitNames = {
+                'bangunPagi': '☀️ Bangun Pagi',
+                'beribadah': '🙏 Beribadah',
+                'berolahraga': '🏃 Berolahraga',
+                'makanSehat': '🍎 Makan Sehat',
+                'gemarBelajar': '📚 Gemar Belajar',
+                'bermasyarakat': '👨‍👩‍👧‍👦 Bermasyarakat',
+                'tidurCepat': '😴 Tidur Cepat'
+            };
+
+            // Count habits
+            monthData.forEach(entry => {
+                if (habitCounts.hasOwnProperty(entry.habit)) {
+                    habitCounts[entry.habit]++;
+                }
+            });
+
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-2xl font-bold mb-4">📈 Laporan Bulanan</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><strong>Nama:</strong> ${currentUser.name}</div>
+                        <div><strong>Kelas:</strong> ${currentUser.class}</div>
+                        <div><strong>Bulan:</strong> ${monthNames[month-1]} ${year}</div>
+                        <div><strong>Total Hari dalam Bulan:</strong> ${daysInMonth} hari</div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300 mb-6">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-gray-300 p-3 text-left">Kebiasaan</th>
+                                <th class="border border-gray-300 p-3">Tercapai</th>
+                                <th class="border border-gray-300 p-3">Persentase</th>
+                                <th class="border border-gray-300 p-3">Predikat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            Object.keys(habitCounts).forEach(habit => {
+                const count = habitCounts[habit];
+                const percentage = Math.round((count / daysInMonth) * 100);
+                let predikat = '';
+                let predClass = '';
+                
+                if (percentage >= 80) {
+                    predikat = '🌟 Baik';
+                    predClass = 'grade-excellent';
+                } else if (percentage >= 60) {
+                    predikat = '⚠️ Cukup';
+                    predClass = 'grade-good';
+                } else {
+                    predikat = '❌ Kurang';
+                    predClass = 'grade-poor';
+                }
+                
+                reportHTML += `
+                    <tr>
+                        <td class="border border-gray-300 p-3">${habitNames[habit]}</td>
+                        <td class="border border-gray-300 p-3 text-center">${count}/${daysInMonth}</td>
+                        <td class="border border-gray-300 p-3 text-center">${percentage}%</td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            <span class="${predClass} text-white px-2 py-1 rounded text-sm">${predikat}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            reportHTML += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h5 class="font-semibold mb-2">💡 Kriteria Predikat:</h5>
+                    <div class="text-sm space-y-1">
+                        <div><span class="grade-excellent text-white px-2 py-1 rounded text-xs">🌟 Baik</span> ≥ 80% hari terlaksana</div>
+                        <div><span class="grade-good text-white px-2 py-1 rounded text-xs">⚠️ Cukup</span> 60–79%</div>
+                        <div><span class="grade-poor text-white px-2 py-1 rounded text-xs">❌ Kurang</span> < 60%</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('monthlyReportContent').innerHTML = reportHTML;
+        }
+
+        function showHabitReport() {
+            document.getElementById('habitReportModal').classList.remove('hidden');
+            // Set default month (current month)
+            const today = new Date();
+            const currentMonth = today.toISOString().slice(0, 7);
+            document.getElementById('habitReportMonth').value = currentMonth;
+            
+            // Show export buttons only for teachers
+            if (currentUser && currentUser.type === 'teacher') {
+                document.getElementById('habitExportButtons').classList.remove('hidden');
+                // Generate report for all students in teacher's class
+                generateTeacherHabitReport();
+            }
+        }
+
+        function showStudentHabitReport() {
+            document.getElementById('habitReportModal').classList.remove('hidden');
+            // Set default month (current month)
+            const today = new Date();
+            const currentMonth = today.toISOString().slice(0, 7);
+            document.getElementById('habitReportMonth').value = currentMonth;
+            
+            // Hide export buttons for students
+            document.getElementById('habitExportButtons').classList.add('hidden');
+        }
+
+        function closeHabitReport() {
+            document.getElementById('habitReportModal').classList.add('hidden');
+        }
+
+        function generateHabitReport() {
+            if (currentUser.type === 'teacher') {
+                generateTeacherHabitReport();
+            } else {
+                generateStudentHabitReportSelf();
+            }
+        }
+
+        function generateTeacherHabitReport() {
+            const selectedMonth = document.getElementById('habitReportMonth').value;
+            
+            if (!selectedMonth) {
+                alert('Mohon pilih bulan!');
+                return;
+            }
+
+            const [year, month] = selectedMonth.split('-');
+            const daysInMonth = new Date(year, month, 0).getDate();
+            
+            // Get all students in teacher's class
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+            
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-3xl font-bold mb-4 text-center">🎓 RAPOR KEBIASAAN KELAS ${currentUser.class}</h4>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div><strong>Guru:</strong> ${currentUser.name}</div>
+                        <div><strong>Kelas:</strong> ${currentUser.class}</div>
+                        <div><strong>Bulan:</strong> ${monthNames[month-1]} ${year}</div>
+                    </div>
+                </div>
+            `;
+
+            if (students.length === 0) {
+                reportHTML += '<p class="text-gray-500 text-center py-8">Tidak ada siswa di kelas ini</p>';
+            } else {
+                students.forEach(student => {
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    // Filter data by month
+                    const monthData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    const habitNames = {
+                        'bangunPagi': 'Bangun Pagi', 'beribadah': 'Beribadah', 'berolahraga': 'Berolahraga',
+                        'makanSehat': 'Makan Sehat', 'gemarBelajar': 'Gemar Belajar', 'bermasyarakat': 'Bermasyarakat',
+                        'tidurCepat': 'Tidur Cepat'
+                    };
+
+                    const habitIcons = {
+                        'bangunPagi': '☀️', 'beribadah': '🙏', 'berolahraga': '🏃', 'makanSehat': '🍎',
+                        'gemarBelajar': '📚', 'bermasyarakat': '👨‍👩‍👧‍👦', 'tidurCepat': '😴'
+                    };
+
+                    monthData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+
+                    reportHTML += `
+                        <div class="bg-white border-2 border-gray-200 rounded-xl p-6 mb-6">
+                            <h5 class="text-xl font-bold mb-4 text-center bg-gradient-to-r from-blue-500 to-purple-600 text-white p-3 rounded-lg">
+                                📋 ${student.name}
+                            </h5>
+                            
+                            <div class="overflow-x-auto mb-4">
+                                <table class="w-full border-collapse border border-gray-300">
+                                    <thead>
+                                        <tr class="bg-gray-100">
+                                            <th class="border border-gray-300 p-2">Kebiasaan</th>
+                                            <th class="border border-gray-300 p-2">Pencapaian</th>
+                                            <th class="border border-gray-300 p-2">Predikat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+
+                    Object.keys(habitCounts).forEach(habit => {
+                        const count = habitCounts[habit];
+                        const percentage = Math.round((count / daysInMonth) * 100);
+                        let predikat = '';
+                        let predClass = '';
+                        
+                        if (percentage >= 80) {
+                            predikat = '🌟 Baik';
+                            predClass = 'grade-excellent';
+                        } else if (percentage >= 60) {
+                            predikat = '⚠️ Cukup';
+                            predClass = 'grade-good';
+                        } else {
+                            predikat = '❌ Kurang';
+                            predClass = 'grade-poor';
+                        }
+                        
+                        reportHTML += `
+                            <tr>
+                                <td class="border border-gray-300 p-2">
+                                    <div class="flex items-center">
+                                        <span class="text-lg mr-2">${habitIcons[habit]}</span>
+                                        <span class="font-semibold">${habitNames[habit]}</span>
+                                    </div>
+                                </td>
+                                <td class="border border-gray-300 p-2 text-center">
+                                    <div class="font-bold">${count}/${daysInMonth}</div>
+                                    <div class="text-sm text-gray-600">${percentage}%</div>
+                                </td>
+                                <td class="border border-gray-300 p-2 text-center">
+                                    <span class="${predClass} text-white px-2 py-1 rounded font-semibold">${predikat}</span>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    reportHTML += `
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                                <h6 class="font-bold mb-2">✨ Komentar Guru:</h6>
+                                <textarea class="w-full p-2 border border-gray-300 rounded text-sm" rows="2" placeholder="Masukkan komentar untuk ${student.name}...">${student.name} sudah menunjukkan kemajuan yang baik. Tetap semangat!</textarea>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('habitReportContent').innerHTML = reportHTML;
+        }
+
+        function generateStudentHabitReportSelf() {
+            const selectedMonth = document.getElementById('habitReportMonth').value;
+            
+            if (!selectedMonth) {
+                alert('Mohon pilih bulan!');
+                return;
+            }
+
+            const [year, month] = selectedMonth.split('-');
+            const daysInMonth = new Date(year, month, 0).getDate();
+            
+            const journalKey = `journal_${currentUser.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            // Filter data by month
+            const monthData = journalData.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+            });
+
+            const habitCounts = {
+                'bangunPagi': 0,
+                'beribadah': 0,
+                'berolahraga': 0,
+                'makanSehat': 0,
+                'gemarBelajar': 0,
+                'bermasyarakat': 0,
+                'tidurCepat': 0
+            };
+
+            const habitNames = {
+                'bangunPagi': 'Bangun Pagi',
+                'beribadah': 'Beribadah',
+                'berolahraga': 'Berolahraga',
+                'makanSehat': 'Makan Sehat',
+                'gemarBelajar': 'Gemar Belajar',
+                'bermasyarakat': 'Bermasyarakat',
+                'tidurCepat': 'Tidur Cepat'
+            };
+
+            const habitIcons = {
+                'bangunPagi': '☀️',
+                'beribadah': '🙏',
+                'berolahraga': '🏃',
+                'makanSehat': '🍎',
+                'gemarBelajar': '📚',
+                'bermasyarakat': '👨‍👩‍👧‍👦',
+                'tidurCepat': '😴'
+            };
+
+            const habitComments = {
+                'bangunPagi': ['Rajin bangun pagi, contoh baik untuk teman!', 'Perlu lebih konsisten bangun pagi', 'Tingkatkan kedisiplinan bangun pagi'],
+                'beribadah': ['Rajin beribadah, semangat!', 'Perlu lebih konsisten dalam beribadah', 'Tingkatkan konsistensi ibadah'],
+                'berolahraga': ['Rajin berolahraga, tubuh sehat!', 'Perlu tingkatkan konsistensi olahraga', 'Perbanyak aktivitas fisik'],
+                'makanSehat': ['Pola makan sehat terjaga!', 'Perlu lebih banyak makan sayur dan buah', 'Perbanyak makan sayur dan buah ya!'],
+                'gemarBelajar': ['Belajar rutin, hasilnya terlihat di tugas', 'Perlu lebih konsisten dalam belajar', 'Tingkatkan semangat belajar'],
+                'bermasyarakat': ['Sangat peduli terhadap orang lain', 'Perlu lebih aktif dalam kegiatan sosial', 'Tingkatkan kepedulian sosial'],
+                'tidurCepat': ['Disiplin waktu tidur terjaga!', 'Perlu lebih disiplin waktu tidur', 'Atur waktu tidur lebih baik']
+            };
+
+            // Count habits
+            monthData.forEach(entry => {
+                if (habitCounts.hasOwnProperty(entry.habit)) {
+                    habitCounts[entry.habit]++;
+                }
+            });
+
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-3xl font-bold mb-4 text-center">🎓 RAPOR KEBIASAAN BULANAN</h4>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div><strong>Nama Siswa:</strong> ${currentUser.name}</div>
+                        <div><strong>Kelas:</strong> ${currentUser.class}</div>
+                        <div><strong>Bulan:</strong> ${monthNames[month-1]} ${year}</div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                                <th class="border border-gray-300 p-3">No</th>
+                                <th class="border border-gray-300 p-3">Kebiasaan</th>
+                                <th class="border border-gray-300 p-3">Pencapaian</th>
+                                <th class="border border-gray-300 p-3">Predikat</th>
+                                <th class="border border-gray-300 p-3">Komentar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            let no = 1;
+            Object.keys(habitCounts).forEach(habit => {
+                const count = habitCounts[habit];
+                const percentage = Math.round((count / daysInMonth) * 100);
+                let predikat = '';
+                let predClass = '';
+                let commentIndex = 0;
+                
+                if (percentage >= 80) {
+                    predikat = '🌟 Baik';
+                    predClass = 'grade-excellent';
+                    commentIndex = 0;
+                } else if (percentage >= 60) {
+                    predikat = '⚠️ Cukup';
+                    predClass = 'grade-good';
+                    commentIndex = 1;
+                } else {
+                    predikat = '❌ Kurang';
+                    predClass = 'grade-poor';
+                    commentIndex = 2;
+                }
+                
+                reportHTML += `
+                    <tr class="${no % 2 === 0 ? 'bg-gray-50' : 'bg-white'}">
+                        <td class="border border-gray-300 p-3 text-center font-bold">${no}</td>
+                        <td class="border border-gray-300 p-3">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-2">${habitIcons[habit]}</span>
+                                <span class="font-semibold">${habitNames[habit]}</span>
+                            </div>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            <div class="font-bold text-lg">${count}/${daysInMonth}</div>
+                            <div class="text-sm text-gray-600">${percentage}%</div>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            <span class="${predClass} text-white px-3 py-1 rounded-full font-semibold">${predikat}</span>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-sm italic">
+                            "${habitComments[habit][commentIndex]}"
+                        </td>
+                    </tr>
+                `;
+                no++;
+            });
+
+            reportHTML += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-gradient-to-r from-yellow-100 to-orange-100 border border-orange-200 rounded-lg p-6">
+                    <h5 class="font-bold mb-3 text-lg">✨ Komentar Akhir Bulan:</h5>
+                    <textarea id="parentComment" class="w-full p-3 border border-gray-300 rounded-lg" rows="3" placeholder="Contoh: Kamu sudah menunjukkan kemajuan dalam disiplin belajar dan kepedulian sosial. Tetap semangat dan tingkatkan pola hidup sehat!">Kamu sudah menunjukkan kemajuan yang baik dalam membangun kebiasaan positif. Tetap semangat dan konsisten dalam menjalankan 7 kebiasaan anak Indonesia hebat!</textarea>
+                </div>
+            `;
+
+            document.getElementById('habitReportContent').innerHTML = reportHTML;
+        }
+
+        function showMyJournal() {
+            document.getElementById('myJournalModal').classList.remove('hidden');
+            loadMyJournal();
+        }
+
+        function closeMyJournal() {
+            document.getElementById('myJournalModal').classList.add('hidden');
+        }
+
+        function loadMyJournal() {
+            const journalKey = `journal_${currentUser.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            if (journalData.length === 0) {
+                document.getElementById('myJournalContent').innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada jurnal yang dibuat</p>';
+                return;
+            }
+
+            const habitNames = {
+                'bangunPagi': '☀️ Bangun Pagi',
+                'beribadah': '🙏 Beribadah',
+                'berolahraga': '🏃 Berolahraga',
+                'makanSehat': '🍎 Makan Sehat',
+                'gemarBelajar': '📚 Gemar Belajar',
+                'bermasyarakat': '👨‍👩‍👧‍👦 Bermasyarakat',
+                'tidurCepat': '😴 Tidur Cepat'
+            };
+
+            // Sort by date (newest first)
+            journalData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let journalHTML = '<div class="space-y-4">';
+            
+            journalData.forEach((entry, index) => {
+                journalHTML += `
+                    <div class="border rounded-lg p-4 bg-white shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="font-semibold text-lg">${habitNames[entry.habit]}</h5>
+                            <div class="flex gap-2">
+                                <span class="text-sm text-gray-500">${new Date(entry.date).toLocaleDateString('id-ID')}</span>
+                                <button onclick="editJournalEntry(${index})" class="text-blue-500 hover:text-blue-700 text-sm">✏️ Edit</button>
+                                <button onclick="deleteJournalEntry(${index})" class="text-red-500 hover:text-red-700 text-sm">🗑️ Hapus</button>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            ${formatJournalData(entry.data)}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            journalHTML += '</div>';
+            document.getElementById('myJournalContent').innerHTML = journalHTML;
+        }
+
+        function formatJournalData(data) {
+            let formatted = '';
+            
+            if (data.waktuBangun) formatted += `<p><strong>Waktu Bangun:</strong> ${data.waktuBangun}</p>`;
+            if (data.waktuTidur) formatted += `<p><strong>Waktu Tidur:</strong> ${data.waktuTidur}</p>`;
+            if (data.durasi) formatted += `<p><strong>Durasi:</strong> ${data.durasi} menit</p>`;
+            if (data.belajar) formatted += `<p><strong>Belajar:</strong> ${data.belajar}</p>`;
+            if (data.berolahraga) formatted += `<p><strong>Berolahraga:</strong> ${data.berolahraga}</p>`;
+            if (data.activities && data.activities.length > 0) {
+                formatted += `<p><strong>Aktivitas:</strong> ${data.activities.join(', ')}</p>`;
+            }
+            if (data.catatan) formatted += `<p><strong>Catatan:</strong> ${data.catatan}</p>`;
+            if (data.halBaru) formatted += `<p><strong>Hal Baru:</strong> ${data.halBaru}</p>`;
+            if (data.pengalaman) formatted += `<p><strong>Pengalaman:</strong> ${data.pengalaman}</p>`;
+            
+            return formatted || '<p class="text-gray-400">Tidak ada detail</p>';
+        }
+
+        function editJournalEntry(index) {
+            const journalKey = `journal_${currentUser.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            const entry = journalData[index];
+            
+            // Open habit form with existing data
+            currentHabit = entry.habit;
+            openHabitForm(entry.habit);
+            
+            // Fill form with existing data
+            setTimeout(() => {
+                const modal = document.getElementById('habitFormContent');
+                
+                // Fill date
+                const dateInput = modal.querySelector('#tanggal');
+                if (dateInput && entry.data.tanggal) dateInput.value = entry.data.tanggal;
+                
+                // Fill other inputs
+                Object.keys(entry.data).forEach(key => {
+                    const input = modal.querySelector(`#${key}`);
+                    if (input) {
+                        if (input.type === 'checkbox') {
+                            input.checked = entry.data.activities && entry.data.activities.includes(input.value);
+                        } else if (input.type === 'radio') {
+                            input.checked = entry.data[input.name] === input.value;
+                        } else {
+                            input.value = entry.data[key];
+                        }
+                    }
+                });
+                
+                // Store edit index for saving
+                window.editingIndex = index;
+            }, 100);
+        }
+
+        function deleteJournalEntry(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus entri jurnal ini?')) {
+                const journalKey = `journal_${currentUser.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                journalData.splice(index, 1);
+                localStorage.setItem(journalKey, JSON.stringify(journalData));
+                loadMyJournal();
+                alert('Entri jurnal berhasil dihapus!');
+            }
+        }
+
+        // Export functions
+        function exportWeeklyPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const startDate = document.getElementById('weekStartDate').value;
+            const endDate = document.getElementById('weekEndDate').value;
+            
+            if (currentUser.type === 'teacher') {
+                // Export for teacher - all students in class
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+                
+                // Add title
+                doc.setFontSize(16);
+                doc.text('LAPORAN MINGGUAN KELAS', 20, 20);
+                doc.text('SD NEGERI 004 SEKUPANG', 20, 30);
+                
+                // Add header info
+                doc.setFontSize(12);
+                doc.text(`Guru: ${currentUser.name}`, 20, 50);
+                doc.text(`Kelas: ${currentUser.class}`, 20, 60);
+                doc.text(`Periode: ${new Date(startDate).toLocaleDateString('id-ID')} - ${new Date(endDate).toLocaleDateString('id-ID')}`, 20, 70);
+                doc.text(`Jumlah Siswa: ${students.length}`, 20, 80);
+                
+                let yPos = 100;
+                
+                students.forEach((student, index) => {
+                    if (yPos > 250) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    const weekData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    weekData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+                    
+                    doc.setFontSize(11);
+                    doc.text(`${index + 1}. ${student.name}`, 20, yPos);
+                    yPos += 10;
+                    doc.setFontSize(9);
+                    doc.text(`   Total Entri: ${weekData.length}`, 25, yPos);
+                    yPos += 8;
+                    doc.text(`   Bangun Pagi: ${habitCounts.bangunPagi}/7  Beribadah: ${habitCounts.beribadah}/7  Berolahraga: ${habitCounts.berolahraga}/7`, 25, yPos);
+                    yPos += 8;
+                    doc.text(`   Makan Sehat: ${habitCounts.makanSehat}/7  Gemar Belajar: ${habitCounts.gemarBelajar}/7`, 25, yPos);
+                    yPos += 8;
+                    doc.text(`   Bermasyarakat: ${habitCounts.bermasyarakat}/7  Tidur Cepat: ${habitCounts.tidurCepat}/7`, 25, yPos);
+                    yPos += 15;
+                });
+                
+                doc.save(`Laporan_Mingguan_Kelas_${currentUser.class}_${startDate}.pdf`);
+            } else {
+                // Export for student
+                doc.setFontSize(16);
+                doc.text('LAPORAN MINGGUAN SISWA', 20, 20);
+                doc.text('SD NEGERI 004 SEKUPANG', 20, 30);
+                
+                doc.setFontSize(12);
+                doc.text(`Nama: ${currentUser.name}`, 20, 50);
+                doc.text(`Kelas: ${currentUser.class}`, 20, 60);
+                doc.text(`Periode: ${new Date(startDate).toLocaleDateString('id-ID')} - ${new Date(endDate).toLocaleDateString('id-ID')}`, 20, 70);
+                
+                const journalKey = `journal_${currentUser.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                const weekData = journalData.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+                });
+
+                const habitCounts = {
+                    'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                    'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                };
+
+                weekData.forEach(entry => {
+                    if (habitCounts.hasOwnProperty(entry.habit)) {
+                        habitCounts[entry.habit]++;
+                    }
+                });
+                
+                let yPos = 90;
+                doc.text(`Total Entri: ${weekData.length}`, 20, yPos);
+                yPos += 15;
+                
+                const habitNames = {
+                    'bangunPagi': 'Bangun Pagi', 'beribadah': 'Beribadah', 'berolahraga': 'Berolahraga',
+                    'makanSehat': 'Makan Sehat', 'gemarBelajar': 'Gemar Belajar', 'bermasyarakat': 'Bermasyarakat',
+                    'tidurCepat': 'Tidur Cepat'
+                };
+                
+                Object.keys(habitCounts).forEach(habit => {
+                    const count = habitCounts[habit];
+                    const percentage = Math.round((count / 7) * 100);
+                    doc.text(`${habitNames[habit]}: ${count}/7 hari (${percentage}%)`, 20, yPos);
+                    yPos += 10;
+                });
+                
+                doc.save(`Laporan_Mingguan_${currentUser.name}_${startDate}.pdf`);
+            }
+        }
+
+        function exportWeeklyExcel() {
+            const startDate = document.getElementById('weekStartDate').value;
+            const endDate = document.getElementById('weekEndDate').value;
+            
+            if (currentUser.type === 'teacher') {
+                // Export for teacher - all students in class
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+                
+                const ws_data = [
+                    ['LAPORAN MINGGUAN KELAS - JURNALKU'],
+                    ['SD NEGERI 004 SEKUPANG'],
+                    [],
+                    ['Guru', currentUser.name],
+                    ['Kelas', currentUser.class],
+                    ['Periode', `${new Date(startDate).toLocaleDateString('id-ID')} - ${new Date(endDate).toLocaleDateString('id-ID')}`],
+                    ['Jumlah Siswa', students.length],
+                    [],
+                    ['Nama Siswa', 'Total Entri', 'Bangun Pagi', 'Beribadah', 'Berolahraga', 'Makan Sehat', 'Gemar Belajar', 'Bermasyarakat', 'Tidur Cepat']
+                ];
+
+                students.forEach(student => {
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    const weekData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    weekData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+
+                    ws_data.push([
+                        student.name,
+                        weekData.length,
+                        `${habitCounts.bangunPagi}/7`,
+                        `${habitCounts.beribadah}/7`,
+                        `${habitCounts.berolahraga}/7`,
+                        `${habitCounts.makanSehat}/7`,
+                        `${habitCounts.gemarBelajar}/7`,
+                        `${habitCounts.bermasyarakat}/7`,
+                        `${habitCounts.tidurCepat}/7`
+                    ]);
+                });
+
+                const ws = XLSX.utils.aoa_to_sheet(ws_data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Laporan Mingguan');
+                
+                XLSX.writeFile(wb, `Laporan_Mingguan_Kelas_${currentUser.class}_${startDate}.xlsx`);
+            } else {
+                // Export for student
+                const journalKey = `journal_${currentUser.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                const weekData = journalData.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+                });
+
+                const ws_data = [
+                    ['LAPORAN MINGGUAN SISWA - JURNALKU'],
+                    ['SD NEGERI 004 SEKUPANG'],
+                    [],
+                    ['Nama', currentUser.name],
+                    ['Kelas', currentUser.class],
+                    ['Periode', `${new Date(startDate).toLocaleDateString('id-ID')} - ${new Date(endDate).toLocaleDateString('id-ID')}`],
+                    [],
+                    ['Tanggal', 'Kebiasaan', 'Detail']
+                ];
+
+                weekData.forEach(entry => {
+                    ws_data.push([
+                        new Date(entry.date).toLocaleDateString('id-ID'),
+                        entry.habit,
+                        JSON.stringify(entry.data)
+                    ]);
+                });
+
+                const ws = XLSX.utils.aoa_to_sheet(ws_data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Laporan Mingguan');
+                
+                XLSX.writeFile(wb, `Laporan_Mingguan_${currentUser.name}_${startDate}.xlsx`);
+            }
+        }
+
+        function exportMonthlyPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const selectedMonth = document.getElementById('monthSelect').value;
+            const [year, month] = selectedMonth.split('-');
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            if (currentUser.type === 'teacher') {
+                // Export for teacher - all students in class
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+                
+                doc.setFontSize(16);
+                doc.text('LAPORAN BULANAN KELAS', 20, 20);
+                doc.text('SD NEGERI 004 SEKUPANG', 20, 30);
+                
+                doc.setFontSize(12);
+                doc.text(`Guru: ${currentUser.name}`, 20, 50);
+                doc.text(`Kelas: ${currentUser.class}`, 20, 60);
+                doc.text(`Bulan: ${monthNames[month-1]} ${year}`, 20, 70);
+                doc.text(`Jumlah Siswa: ${students.length}`, 20, 80);
+                
+                let yPos = 100;
+                
+                students.forEach((student, index) => {
+                    if (yPos > 240) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    const monthData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    monthData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+                    
+                    doc.setFontSize(11);
+                    doc.text(`${index + 1}. ${student.name}`, 20, yPos);
+                    yPos += 10;
+                    doc.setFontSize(9);
+                    doc.text(`   Total Entri: ${monthData.length}`, 25, yPos);
+                    yPos += 8;
+                    doc.text(`   Bangun Pagi: ${Math.round((habitCounts.bangunPagi / daysInMonth) * 100)}%  Beribadah: ${Math.round((habitCounts.beribadah / daysInMonth) * 100)}%`, 25, yPos);
+                    yPos += 8;
+                    doc.text(`   Berolahraga: ${Math.round((habitCounts.berolahraga / daysInMonth) * 100)}%  Makan Sehat: ${Math.round((habitCounts.makanSehat / daysInMonth) * 100)}%`, 25, yPos);
+                    yPos += 8;
+                    doc.text(`   Gemar Belajar: ${Math.round((habitCounts.gemarBelajar / daysInMonth) * 100)}%  Bermasyarakat: ${Math.round((habitCounts.bermasyarakat / daysInMonth) * 100)}%`, 25, yPos);
+                    yPos += 8;
+                    doc.text(`   Tidur Cepat: ${Math.round((habitCounts.tidurCepat / daysInMonth) * 100)}%`, 25, yPos);
+                    yPos += 15;
+                });
+                
+                doc.save(`Laporan_Bulanan_Kelas_${currentUser.class}_${selectedMonth}.pdf`);
+            } else {
+                // Export for student
+                doc.setFontSize(16);
+                doc.text('LAPORAN BULANAN SISWA', 20, 20);
+                doc.text('SD NEGERI 004 SEKUPANG', 20, 30);
+                
+                doc.setFontSize(12);
+                doc.text(`Nama: ${currentUser.name}`, 20, 50);
+                doc.text(`Kelas: ${currentUser.class}`, 20, 60);
+                doc.text(`Bulan: ${monthNames[month-1]} ${year}`, 20, 70);
+                
+                const journalKey = `journal_${currentUser.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                const monthData = journalData.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                });
+
+                const habitCounts = {
+                    'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                    'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                };
+
+                monthData.forEach(entry => {
+                    if (habitCounts.hasOwnProperty(entry.habit)) {
+                        habitCounts[entry.habit]++;
+                    }
+                });
+                
+                let yPos = 90;
+                doc.text(`Total Entri: ${monthData.length}`, 20, yPos);
+                yPos += 15;
+                
+                const habitNames = {
+                    'bangunPagi': 'Bangun Pagi', 'beribadah': 'Beribadah', 'berolahraga': 'Berolahraga',
+                    'makanSehat': 'Makan Sehat', 'gemarBelajar': 'Gemar Belajar', 'bermasyarakat': 'Bermasyarakat',
+                    'tidurCepat': 'Tidur Cepat'
+                };
+                
+                Object.keys(habitCounts).forEach(habit => {
+                    const count = habitCounts[habit];
+                    const percentage = Math.round((count / daysInMonth) * 100);
+                    doc.text(`${habitNames[habit]}: ${count}/${daysInMonth} hari (${percentage}%)`, 20, yPos);
+                    yPos += 10;
+                });
+                
+                doc.save(`Laporan_Bulanan_${currentUser.name}_${selectedMonth}.pdf`);
+            }
+        }
+
+        function exportMonthlyExcel() {
+            const selectedMonth = document.getElementById('monthSelect').value;
+            const [year, month] = selectedMonth.split('-');
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            if (currentUser.type === 'teacher') {
+                // Export for teacher - all students in class
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+                
+                const ws_data = [
+                    ['LAPORAN BULANAN KELAS - JURNALKU'],
+                    ['SD NEGERI 004 SEKUPANG'],
+                    [],
+                    ['Guru', currentUser.name],
+                    ['Kelas', currentUser.class],
+                    ['Bulan', `${monthNames[month-1]} ${year}`],
+                    ['Jumlah Siswa', students.length],
+                    [],
+                    ['Nama Siswa', 'Total Entri', 'Bangun Pagi (%)', 'Beribadah (%)', 'Berolahraga (%)', 'Makan Sehat (%)', 'Gemar Belajar (%)', 'Bermasyarakat (%)', 'Tidur Cepat (%)']
+                ];
+
+                students.forEach(student => {
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    const monthData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    monthData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+
+                    ws_data.push([
+                        student.name,
+                        monthData.length,
+                        `${Math.round((habitCounts.bangunPagi / daysInMonth) * 100)}%`,
+                        `${Math.round((habitCounts.beribadah / daysInMonth) * 100)}%`,
+                        `${Math.round((habitCounts.berolahraga / daysInMonth) * 100)}%`,
+                        `${Math.round((habitCounts.makanSehat / daysInMonth) * 100)}%`,
+                        `${Math.round((habitCounts.gemarBelajar / daysInMonth) * 100)}%`,
+                        `${Math.round((habitCounts.bermasyarakat / daysInMonth) * 100)}%`,
+                        `${Math.round((habitCounts.tidurCepat / daysInMonth) * 100)}%`
+                    ]);
+                });
+
+                const ws = XLSX.utils.aoa_to_sheet(ws_data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Laporan Bulanan');
+                
+                XLSX.writeFile(wb, `Laporan_Bulanan_Kelas_${currentUser.class}_${selectedMonth}.xlsx`);
+            } else {
+                // Export for student
+                const journalKey = `journal_${currentUser.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                const monthData = journalData.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                });
+
+                const ws_data = [
+                    ['LAPORAN BULANAN SISWA - JURNALKU'],
+                    ['SD NEGERI 004 SEKUPANG'],
+                    [],
+                    ['Nama', currentUser.name],
+                    ['Kelas', currentUser.class],
+                    ['Bulan', `${monthNames[month-1]} ${year}`],
+                    [],
+                    ['Tanggal', 'Kebiasaan', 'Detail']
+                ];
+
+                monthData.forEach(entry => {
+                    ws_data.push([
+                        new Date(entry.date).toLocaleDateString('id-ID'),
+                        entry.habit,
+                        JSON.stringify(entry.data)
+                    ]);
+                });
+
+                const ws = XLSX.utils.aoa_to_sheet(ws_data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Laporan Bulanan');
+                
+                XLSX.writeFile(wb, `Laporan_Bulanan_${currentUser.name}_${selectedMonth}.xlsx`);
+            }
+        }
+
+        function exportHabitReportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const selectedMonth = document.getElementById('habitReportMonth').value;
+            const [year, month] = selectedMonth.split('-');
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            if (currentUser.type === 'teacher') {
+                // Export for teacher - all students in class
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+                
+                doc.setFontSize(16);
+                doc.text('RAPOR KEBIASAAN KELAS', 20, 20);
+                doc.text('SD NEGERI 004 SEKUPANG', 20, 30);
+                
+                doc.setFontSize(12);
+                doc.text(`Guru: ${currentUser.name}`, 20, 50);
+                doc.text(`Kelas: ${currentUser.class}`, 20, 60);
+                doc.text(`Bulan: ${monthNames[month-1]} ${year}`, 20, 70);
+                
+                students.forEach((student, studentIndex) => {
+                    if (studentIndex > 0) {
+                        doc.addPage();
+                    }
+                    
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    
+                    const monthData = journalData.filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                    });
+
+                    const habitCounts = {
+                        'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                        'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                    };
+
+                    const habitNames = {
+                        'bangunPagi': 'Bangun Pagi', 'beribadah': 'Beribadah', 'berolahraga': 'Berolahraga',
+                        'makanSehat': 'Makan Sehat', 'gemarBelajar': 'Gemar Belajar', 'bermasyarakat': 'Bermasyarakat',
+                        'tidurCepat': 'Tidur Cepat'
+                    };
+
+                    monthData.forEach(entry => {
+                        if (habitCounts.hasOwnProperty(entry.habit)) {
+                            habitCounts[entry.habit]++;
+                        }
+                    });
+                    
+                    let yPos = studentIndex === 0 ? 90 : 20;
+                    
+                    doc.setFontSize(14);
+                    doc.text(`RAPOR KEBIASAAN - ${student.name}`, 20, yPos);
+                    yPos += 20;
+                    
+                    doc.setFontSize(10);
+                    let no = 1;
+                    Object.keys(habitCounts).forEach(habit => {
+                        const count = habitCounts[habit];
+                        const percentage = Math.round((count / daysInMonth) * 100);
+                        let predikat = '';
+                        
+                        if (percentage >= 80) {
+                            predikat = 'Baik';
+                        } else if (percentage >= 60) {
+                            predikat = 'Cukup';
+                        } else {
+                            predikat = 'Kurang';
+                        }
+                        
+                        doc.text(`${no}. ${habitNames[habit]}`, 20, yPos);
+                        doc.text(`${count}/${daysInMonth} (${percentage}%)`, 120, yPos);
+                        doc.text(`${predikat}`, 170, yPos);
+                        yPos += 12;
+                        no++;
+                    });
+                    
+                    yPos += 10;
+                    doc.text('Komentar Guru:', 20, yPos);
+                    yPos += 10;
+                    doc.text(`${student.name} sudah menunjukkan kemajuan yang baik.`, 20, yPos);
+                    yPos += 8;
+                    doc.text('Tetap semangat dalam menjalankan kebiasaan positif!', 20, yPos);
+                });
+                
+                doc.save(`Rapor_Kebiasaan_Kelas_${currentUser.class}_${selectedMonth}.pdf`);
+            } else {
+                // Export for student
+                doc.setFontSize(16);
+                doc.text('RAPOR KEBIASAAN BULANAN', 20, 20);
+                doc.text('SD NEGERI 004 SEKUPANG', 20, 30);
+                
+                doc.setFontSize(12);
+                doc.text(`Nama: ${currentUser.name}`, 20, 50);
+                doc.text(`Kelas: ${currentUser.class}`, 20, 60);
+                doc.text(`Bulan: ${monthNames[month-1]} ${year}`, 20, 70);
+                
+                const journalKey = `journal_${currentUser.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                const monthData = journalData.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+                });
+
+                const habitCounts = {
+                    'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                    'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                };
+
+                const habitNames = {
+                    'bangunPagi': 'Bangun Pagi', 'beribadah': 'Beribadah', 'berolahraga': 'Berolahraga',
+                    'makanSehat': 'Makan Sehat', 'gemarBelajar': 'Gemar Belajar', 'bermasyarakat': 'Bermasyarakat',
+                    'tidurCepat': 'Tidur Cepat'
+                };
+
+                monthData.forEach(entry => {
+                    if (habitCounts.hasOwnProperty(entry.habit)) {
+                        habitCounts[entry.habit]++;
+                    }
+                });
+                
+                let yPos = 90;
+                doc.setFontSize(10);
+                doc.text('No  Kebiasaan              Pencapaian    Predikat', 20, yPos);
+                yPos += 10;
+                
+                let no = 1;
+                Object.keys(habitCounts).forEach(habit => {
+                    const count = habitCounts[habit];
+                    const percentage = Math.round((count / daysInMonth) * 100);
+                    let predikat = '';
+                    
+                    if (percentage >= 80) {
+                        predikat = 'Baik';
+                    } else if (percentage >= 60) {
+                        predikat = 'Cukup';
+                    } else {
+                        predikat = 'Kurang';
+                    }
+                    
+                    doc.text(`${no}.`, 20, yPos);
+                    doc.text(`${habitNames[habit]}`, 30, yPos);
+                    doc.text(`${count}/${daysInMonth} (${percentage}%)`, 120, yPos);
+                    doc.text(`${predikat}`, 170, yPos);
+                    yPos += 12;
+                    no++;
+                });
+                
+                yPos += 15;
+                doc.text('Komentar:', 20, yPos);
+                yPos += 10;
+                doc.text('Kamu sudah menunjukkan kemajuan yang baik dalam', 20, yPos);
+                yPos += 8;
+                doc.text('membangun kebiasaan positif. Tetap semangat!', 20, yPos);
+                
+                doc.save(`Rapor_Kebiasaan_${currentUser.name}_${selectedMonth}.pdf`);
+            }
+        }
+
+        function showClassChart() {
+            document.getElementById('classChartModal').classList.remove('hidden');
+            // Set default dates (last 30 days)
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+            
+            document.getElementById('chartStartDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+            document.getElementById('chartEndDate').value = today.toISOString().split('T')[0];
+        }
+
+        function closeClassChart() {
+            document.getElementById('classChartModal').classList.add('hidden');
+            if (habitChart) habitChart.destroy();
+            if (classChart) classChart.destroy();
+        }
+
+        function generateClassChart() {
+            const startDate = document.getElementById('chartStartDate').value;
+            const endDate = document.getElementById('chartEndDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Mohon pilih tanggal mulai dan akhir!');
+                return;
+            }
+
+            // Get students in teacher's class
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+            
+            const habitNames = ['bangunPagi', 'beribadah', 'berolahraga', 'makanSehat', 'gemarBelajar', 'bermasyarakat', 'tidurCepat'];
+            const habitLabels = ['Bangun Pagi', 'Beribadah', 'Berolahraga', 'Makan Sehat', 'Gemar Belajar', 'Bermasyarakat', 'Tidur Cepat'];
+            
+            const habitData = {};
+            const classData = {};
+            
+            // Initialize data
+            habitNames.forEach(habit => {
+                habitData[habit] = 0;
+            });
+            
+            let totalEntries = 0;
+            
+            students.forEach(student => {
+                const journalKey = `journal_${student.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                const periodData = journalData.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+                });
+                
+                // Count by class
+                if (!classData[student.class]) {
+                    classData[student.class] = 0;
+                }
+                classData[student.class] += periodData.length;
+                
+                // Count by habit
+                periodData.forEach(entry => {
+                    if (habitData.hasOwnProperty(entry.habit)) {
+                        habitData[entry.habit]++;
+                    }
+                    totalEntries++;
+                });
+            });
+            
+            // Create habit chart
+            const ctx1 = document.getElementById('habitChart').getContext('2d');
+            if (habitChart) habitChart.destroy();
+            
+            habitChart = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: habitLabels,
+                    datasets: [{
+                        data: habitNames.map(habit => habitData[habit]),
+                        backgroundColor: [
+                            '#FCD34D', '#60A5FA', '#34D399', '#F87171',
+                            '#A78BFA', '#FB7185', '#818CF8'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Distribusi Kebiasaan'
+                        }
+                    }
+                }
+            });
+            
+            // Create student comparison chart for teacher's class
+            const ctx2 = document.getElementById('classComparisonChart').getContext('2d');
+            if (classChart) classChart.destroy();
+            
+            const studentNames = [];
+            const studentEntries = [];
+            
+            students.forEach(student => {
+                const journalKey = `journal_${student.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                const periodData = journalData.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+                });
+                
+                studentNames.push(student.name);
+                studentEntries.push(periodData.length);
+            });
+            
+            classChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: studentNames,
+                    datasets: [{
+                        label: 'Jumlah Entri',
+                        data: studentEntries,
+                        backgroundColor: '#3B82F6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Aktivitas Siswa Kelas ${currentUser.class}`
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportClassData() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            // Filter students by teacher's class
+            const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+            
+            // Create comprehensive class data export
+            const ws_data = [
+                ['DATA KELAS - JURNALKU'],
+                ['SD NEGERI 004 SEKUPANG'],
+                [],
+                ['Guru', currentUser.name],
+                ['Kelas', currentUser.class],
+                ['Tanggal Export', new Date().toLocaleDateString('id-ID')],
+                ['Jumlah Siswa', students.length],
+                [],
+                ['RINGKASAN SISWA'],
+                ['Nama Siswa', 'Kelas', 'Total Entri', 'Entri Terakhir', 'Bangun Pagi', 'Beribadah', 'Berolahraga', 'Makan Sehat', 'Gemar Belajar', 'Bermasyarakat', 'Tidur Cepat']
+            ];
+
+            students.forEach(student => {
+                const journalKey = `journal_${student.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                const lastEntry = journalData.length > 0 ? journalData[journalData.length - 1] : null;
+                
+                // Count habits for each student
+                const habitCounts = {
+                    'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                    'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+                };
+
+                journalData.forEach(entry => {
+                    if (habitCounts.hasOwnProperty(entry.habit)) {
+                        habitCounts[entry.habit]++;
+                    }
+                });
+                
+                ws_data.push([
+                    student.name,
+                    student.class,
+                    journalData.length,
+                    lastEntry ? new Date(lastEntry.timestamp).toLocaleDateString('id-ID') : 'Belum ada',
+                    habitCounts.bangunPagi,
+                    habitCounts.beribadah,
+                    habitCounts.berolahraga,
+                    habitCounts.makanSehat,
+                    habitCounts.gemarBelajar,
+                    habitCounts.bermasyarakat,
+                    habitCounts.tidurCepat
+                ]);
+            });
+
+            // Add detailed journal entries
+            ws_data.push([]);
+            ws_data.push(['DETAIL JURNAL SISWA']);
+            ws_data.push(['Nama Siswa', 'Tanggal', 'Kebiasaan', 'Detail']);
+
+            students.forEach(student => {
+                const journalKey = `journal_${student.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                // Sort by date (newest first)
+                journalData.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                journalData.forEach(entry => {
+                    ws_data.push([
+                        student.name,
+                        new Date(entry.date).toLocaleDateString('id-ID'),
+                        entry.habit,
+                        JSON.stringify(entry.data).substring(0, 100) + '...' // Limit detail length
+                    ]);
+                });
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            
+            // Set column widths
+            ws['!cols'] = [
+                {wch: 20}, // Nama Siswa
+                {wch: 10}, // Kelas/Tanggal
+                {wch: 15}, // Total Entri/Kebiasaan
+                {wch: 15}, // Entri Terakhir/Detail
+                {wch: 12}, // Bangun Pagi
+                {wch: 12}, // Beribadah
+                {wch: 12}, // Berolahraga
+                {wch: 12}, // Makan Sehat
+                {wch: 12}, // Gemar Belajar
+                {wch: 12}, // Bermasyarakat
+                {wch: 12}  // Tidur Cepat
+            ];
+            
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Kelas');
+            
+            XLSX.writeFile(wb, `Data_Kelas_${currentUser.class}_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // Habit form functions
+        function openHabitForm(habitType) {
+            // Check if student has already filled this habit today
+            if (currentUser && currentUser.type === 'student') {
+                const today = new Date().toISOString().split('T')[0];
+                const journalKey = `journal_${currentUser.id}`;
+                const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                
+                // Check if there's already an entry for this habit today
+                const existingEntry = journalData.find(entry => 
+                    entry.habit === habitType && entry.date === today
+                );
+                
+                if (existingEntry) {
+                    alert(`Kamu sudah mengisi jurnal ${getHabitTitle(habitType)} untuk hari ini. Setiap kebiasaan hanya bisa diisi sekali per hari.`);
+                    return;
+                }
+            }
+            
+            currentHabit = habitType;
+            const modal = document.getElementById('habitModal');
+            const title = document.getElementById('habitTitle');
+            const content = document.getElementById('habitFormContent');
+            
+            const habitTitles = {
+                'bangunPagi': '☀️ Bangun Pagi',
+                'beribadah': '🙏 Beribadah',
+                'berolahraga': '🏃 Berolahraga',
+                'makanSehat': '🍎 Makan Sehat & Bergizi',
+                'gemarBelajar': '📚 Gemar Belajar',
+                'bermasyarakat': '👨‍👩‍👧‍👦 Bermasyarakat',
+                'tidurCepat': '😴 Tidur Cepat'
+            };
+            
+            title.textContent = habitTitles[habitType];
+            content.innerHTML = getHabitFormHTML(habitType);
+            
+            // Set today's date and restrict to today only for students
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = content.querySelector('input[type="date"]');
+            if (dateInput) {
+                dateInput.value = today;
+                // Restrict students to only select today's date
+                if (currentUser && currentUser.type === 'student') {
+                    dateInput.min = today;
+                    dateInput.max = today;
+                    dateInput.readOnly = true;
+                }
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function getHabitTitle(habitType) {
+            const habitTitles = {
+                'bangunPagi': 'Bangun Pagi',
+                'beribadah': 'Beribadah',
+                'berolahraga': 'Berolahraga',
+                'makanSehat': 'Makan Sehat & Bergizi',
+                'gemarBelajar': 'Gemar Belajar',
+                'bermasyarakat': 'Bermasyarakat',
+                'tidurCepat': 'Tidur Cepat'
+            };
+            return habitTitles[habitType] || habitType;
+        }
+
+        function updateHabitGrid() {
+            if (!currentUser || currentUser.type !== 'student') return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const journalKey = `journal_${currentUser.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            // Get today's completed habits
+            const todayHabits = journalData.filter(entry => entry.date === today);
+            const completedHabits = todayHabits.map(entry => entry.habit);
+            
+            const habits = [
+                { id: 'bangunPagi', icon: '☀️', title: 'Bangun Pagi', bgColor: 'bg-yellow-100' },
+                { id: 'beribadah', icon: '🙏', title: 'Beribadah', bgColor: 'bg-blue-100' },
+                { id: 'berolahraga', icon: '🏃', title: 'Berolahraga', bgColor: 'bg-green-100' },
+                { id: 'makanSehat', icon: '🍎', title: 'Makan Sehat', bgColor: 'bg-red-100' },
+                { id: 'gemarBelajar', icon: '📚', title: 'Gemar Belajar', bgColor: 'bg-purple-100' },
+                { id: 'bermasyarakat', icon: '👨‍👩‍👧‍👦', title: 'Bermasyarakat', bgColor: 'bg-pink-100' },
+                { id: 'tidurCepat', icon: '😴', title: 'Tidur Cepat', bgColor: 'bg-indigo-100' }
+            ];
+            
+            let gridHTML = '';
+            
+            habits.forEach(habit => {
+                const isCompleted = completedHabits.includes(habit.id);
+                const completedClass = isCompleted ? 'bg-green-500 text-white border-4 border-green-600' : habit.bgColor;
+                const completedIcon = isCompleted ? '✅' : '';
+                const clickable = isCompleted ? '' : 'cursor-pointer';
+                const onclick = isCompleted ? '' : `onclick="openHabitForm('${habit.id}')"`;
+                
+                gridHTML += `
+                    <div class="habit-icon ${completedClass} p-6 rounded-2xl text-center ${clickable} relative" ${onclick}>
+                        <div class="text-4xl mb-2">${habit.icon}</div>
+                        <p class="font-semibold ${isCompleted ? 'text-white' : 'text-gray-700'}">${habit.title}</p>
+                        ${isCompleted ? `
+                            <div class="absolute top-2 right-2 text-2xl">${completedIcon}</div>
+                            <div class="absolute bottom-2 left-2 right-2">
+                                <span class="text-xs bg-white text-green-600 px-2 py-1 rounded-full font-bold">Selesai</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            document.getElementById('habitGrid').innerHTML = gridHTML;
+        }
+
+        function closeHabitForm() {
+            document.getElementById('habitModal').classList.add('hidden');
+            currentHabit = null;
+            window.editingIndex = undefined;
+        }
+
+        function getHabitFormHTML(habitType) {
+            const today = new Date().toISOString().split('T')[0];
+            
+            switch(habitType) {
+                case 'bangunPagi':
+                    return `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                                <input type="date" id="tanggal" value="${today}" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Waktu Bangun Pagi</label>
+                                <input type="time" id="waktuBangun" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Aktivitas Ringan</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Mandi pagi" class="mr-2"> Mandi pagi</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Senam ringan" class="mr-2"> Senam ringan</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Menata tempat tidur" class="mr-2"> Menata tempat tidur</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Bantu orang tua" class="mr-2"> Bantu orang tua</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaBangun" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaBangunText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                case 'beribadah':
+                    return `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                                <input type="date" id="tanggal" value="${today}" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Untuk Muslim - Sholat 5 Waktu</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Subuh" class="mr-2"> Subuh</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Dzuhur" class="mr-2"> Dzuhur</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Ashar" class="mr-2"> Ashar</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Maghrib" class="mr-2"> Maghrib</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Isya" class="mr-2"> Isya</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Untuk Non-Muslim - Kegiatan Ibadah</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Berdoa pagi" class="mr-2"> Berdoa pagi</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Ibadah di rumah ibadah" class="mr-2"> Ibadah di rumah ibadah</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Membaca kitab suci" class="mr-2"> Membaca kitab suci</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaIbadah" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaIbadahText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                case 'berolahraga':
+                    return `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                                <input type="date" id="tanggal" value="${today}" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Apakah kamu berolahraga hari ini?</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="radio" name="berolahraga" value="Ya" class="mr-2"> Ya</label>
+                                    <label class="flex items-center"><input type="radio" name="berolahraga" value="Tidak" class="mr-2"> Tidak</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Olahraga</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Lari" class="mr-2"> Lari</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Senam" class="mr-2"> Senam</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Bersepeda" class="mr-2"> Bersepeda</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Bermain bola" class="mr-2"> Bermain bola</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Lompat tali" class="mr-2"> Lompat tali</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaOlahraga" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaOlahragaText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Durasi (menit)</label>
+                                <input type="number" id="durasi" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Masukkan durasi dalam menit">
+                            </div>
+                        </div>
+                    `;
+                    
+                case 'makanSehat':
+                    return `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                                <input type="date" id="tanggal" value="${today}" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Sarapan</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Nasi" class="mr-2"> Nasi</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Telur" class="mr-2"> Telur</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Susu" class="mr-2"> Susu</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Buah" class="mr-2"> Buah</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Sayur" class="mr-2"> Sayur</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaSarapan" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaSarapanText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Makan Siang</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Nasi" class="mr-2"> Nasi</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Lauk" class="mr-2"> Lauk</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Sayur" class="mr-2"> Sayur</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Buah" class="mr-2"> Buah</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaSiang" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaSiangText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Makan Malam</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Nasi" class="mr-2"> Nasi</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Lauk" class="mr-2"> Lauk</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Sayur" class="mr-2"> Sayur</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Sup" class="mr-2"> Sup</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaMalam" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaMalamText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Catatan</label>
+                                <textarea id="catatan" class="w-full p-2 border border-gray-300 rounded-lg" rows="3" placeholder="Hari ini aku makan sehat karena..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    
+                case 'gemarBelajar':
+                    return `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                                <input type="date" id="tanggal" value="${today}" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Apakah kamu belajar hari ini?</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="radio" name="belajar" value="Ya" class="mr-2"> Ya</label>
+                                    <label class="flex items-center"><input type="radio" name="belajar" value="Tidak" class="mr-2"> Tidak</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Durasi belajar (menit)</label>
+                                <input type="number" id="durasi" class="w-full p-2 border border-gray-300 rounded-lg" placeholder="Masukkan durasi dalam menit">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pelajaran yang dipelajari</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Matematika" class="mr-2"> Matematika</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Bahasa Indonesia" class="mr-2"> Bahasa Indonesia</label>
+                                    <label class="flex items-center"><input type="checkbox" value="IPA" class="mr-2"> IPA</label>
+                                    <label class="flex items-center"><input type="checkbox" value="IPS" class="mr-2"> IPS</label>
+                                    <label class="flex items-center"><input type="checkbox" value="PPKn" class="mr-2"> PPKn</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Agama" class="mr-2"> Agama</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Seni Budaya" class="mr-2"> Seni Budaya</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Hal baru yang dipelajari</label>
+                                <textarea id="halBaru" class="w-full p-2 border border-gray-300 rounded-lg" rows="3" placeholder="Contoh: Aku belajar tentang sistem peredaran darah."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    
+                case 'bermasyarakat':
+                    return `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                                <input type="date" id="tanggal" value="${today}" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kegiatan Sosial Hari Ini</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Bantu ibu masak" class="mr-2"> Bantu ibu masak</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Menyapa tetangga" class="mr-2"> Menyapa tetangga</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Gotong royong" class="mr-2"> Gotong royong</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Menolong teman" class="mr-2"> Menolong teman</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Menjadi panitia sekolah" class="mr-2"> Menjadi panitia sekolah</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaSosial" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaSosialText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Ceritakan pengalamanmu</label>
+                                <textarea id="pengalaman" class="w-full p-2 border border-gray-300 rounded-lg" rows="3" placeholder="Contoh: Aku bantu nenek belanja di warung."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    
+                case 'tidurCepat':
+                    return `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                                <input type="date" id="tanggal" value="${today}" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Waktu Tidur</label>
+                                <input type="time" id="waktuTidur" class="w-full p-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Apakah sebelum tidur kamu:</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center"><input type="checkbox" value="Membaca buku" class="mr-2"> Membaca buku</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Berdoa" class="mr-2"> Berdoa</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Merapikan baju besok" class="mr-2"> Merapikan baju besok</label>
+                                    <label class="flex items-center"><input type="checkbox" value="Tidak main HP" class="mr-2"> Tidak main HP</label>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="lainnyaTidur" class="mr-2">
+                                        <span class="mr-2">Lainnya:</span>
+                                        <input type="text" id="lainnyaTidurText" class="flex-1 p-1 border border-gray-300 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                default:
+                    return '<p>Form tidak tersedia</p>';
+            }
+        }
+
+        function saveHabitData() {
+            if (!currentUser || !currentHabit) return;
+            
+            const formData = collectFormData();
+            
+            // Save to localStorage
+            const journalKey = `journal_${currentUser.id}`;
+            let journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            const entry = {
+                id: Date.now(),
+                habit: currentHabit,
+                date: formData.tanggal,
+                data: formData,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Check if editing existing entry
+            if (window.editingIndex !== undefined) {
+                journalData[window.editingIndex] = entry;
+                window.editingIndex = undefined;
+                alert('Data berhasil diperbarui!');
+            } else {
+                journalData.push(entry);
+                alert('Data berhasil disimpan!');
+            }
+            
+            localStorage.setItem(journalKey, JSON.stringify(journalData));
+            
+            closeHabitForm();
+            
+            // Update habit grid to show completed status
+            if (currentUser.type === 'student') {
+                updateHabitGrid();
+            }
+        }
+
+        function collectFormData() {
+            const modal = document.getElementById('habitFormContent');
+            const formData = {};
+            
+            // Get date
+            const dateInput = modal.querySelector('#tanggal');
+            if (dateInput) formData.tanggal = dateInput.value;
+            
+            // Get time inputs
+            const timeInputs = modal.querySelectorAll('input[type="time"]');
+            timeInputs.forEach(input => {
+                formData[input.id] = input.value;
+            });
+            
+            // Get number inputs
+            const numberInputs = modal.querySelectorAll('input[type="number"]');
+            numberInputs.forEach(input => {
+                formData[input.id] = input.value;
+            });
+            
+            // Get text inputs
+            const textInputs = modal.querySelectorAll('input[type="text"]');
+            textInputs.forEach(input => {
+                if (input.id) formData[input.id] = input.value;
+            });
+            
+            // Get textareas
+            const textareas = modal.querySelectorAll('textarea');
+            textareas.forEach(textarea => {
+                formData[textarea.id] = textarea.value;
+            });
+            
+            // Get checkboxes
+            const checkboxes = modal.querySelectorAll('input[type="checkbox"]:checked');
+            const checkedValues = Array.from(checkboxes).map(cb => cb.value).filter(v => v);
+            formData.activities = checkedValues;
+            
+            // Get radio buttons
+            const radios = modal.querySelectorAll('input[type="radio"]:checked');
+            radios.forEach(radio => {
+                formData[radio.name] = radio.value;
+            });
+            
+            // Handle "Lainnya" fields
+            const lainnyaCheckboxes = modal.querySelectorAll('input[type="checkbox"][id*="lainnya"]:checked');
+            lainnyaCheckboxes.forEach(cb => {
+                const textId = cb.id + 'Text';
+                const textInput = modal.querySelector(`#${textId}`);
+                if (textInput && textInput.value) {
+                    formData.activities.push(textInput.value);
+                }
+            });
+            
+            return formData;
+        }
+
+        // Student management functions
+        function deleteStudent(studentId, studentName) {
+            if (confirm(`Apakah Anda yakin ingin menghapus akun siswa "${studentName}" beserta semua data jurnalnya? Tindakan ini tidak dapat dibatalkan.`)) {
+                // Delete user account
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const updatedUsers = users.filter(u => u.id !== studentId);
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
+                
+                // Delete journal data
+                const journalKey = `journal_${studentId}`;
+                localStorage.removeItem(journalKey);
+                
+                alert(`Akun siswa "${studentName}" berhasil dihapus!`);
+                loadStudentRecapData();
+            }
+        }
+
+        function showStudentReports() {
+            document.getElementById('studentReportsModal').classList.remove('hidden');
+            loadStudentOptions();
+        }
+
+        function closeStudentReports() {
+            document.getElementById('studentReportsModal').classList.add('hidden');
+            document.getElementById('selectedStudentInfo').classList.add('hidden');
+            document.getElementById('studentReportButtons').classList.add('hidden');
+            document.getElementById('studentReportContent').innerHTML = '';
+        }
+
+        function loadStudentOptions() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            // Filter students by teacher's class
+            const students = users.filter(u => u.type === 'student' && u.class === currentUser.class);
+            
+            const select = document.getElementById('studentSelect');
+            select.innerHTML = '<option value="">Pilih Siswa</option>';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} - ${student.class}`;
+                select.appendChild(option);
+            });
+        }
+
+        function loadSelectedStudentReports() {
+            const studentId = document.getElementById('studentSelect').value;
+            
+            if (!studentId) {
+                document.getElementById('selectedStudentInfo').classList.add('hidden');
+                document.getElementById('studentReportButtons').classList.add('hidden');
+                document.getElementById('studentReportContent').innerHTML = '';
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const student = users.find(u => u.id == studentId);
+            
+            if (!student) return;
+            
+            // Show student info
+            const journalKey = `journal_${studentId}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            document.getElementById('studentInfoContent').innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div><strong>Nama:</strong> ${student.name}</div>
+                    <div><strong>Kelas:</strong> ${student.class}</div>
+                    <div><strong>Total Entri:</strong> ${journalData.length}</div>
+                    <div><strong>Entri Terakhir:</strong> ${journalData.length > 0 ? new Date(journalData[journalData.length - 1].timestamp).toLocaleDateString('id-ID') : 'Belum ada'}</div>
+                </div>
+            `;
+            
+            document.getElementById('selectedStudentInfo').classList.remove('hidden');
+            document.getElementById('studentReportButtons').classList.remove('hidden');
+            
+            // Store selected student for reports
+            window.selectedStudentForReport = student;
+        }
+
+        function generateStudentWeeklyReport() {
+            if (!window.selectedStudentForReport) return;
+            
+            const student = window.selectedStudentForReport;
+            const journalKey = `journal_${student.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            // Get current week
+            const today = new Date();
+            const monday = new Date(today.setDate(today.getDate() - today.getDay() + 1));
+            const sunday = new Date(today.setDate(today.getDate() - today.getDay() + 7));
+            
+            const startDate = monday.toISOString().split('T')[0];
+            const endDate = sunday.toISOString().split('T')[0];
+            
+            // Filter data by date range
+            const weekData = journalData.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate >= new Date(startDate) && entryDate <= new Date(endDate);
+            });
+
+            const habitCounts = {
+                'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+            };
+
+            const habitNames = {
+                'bangunPagi': '☀️ Bangun Pagi', 'beribadah': '🙏 Beribadah', 'berolahraga': '🏃 Berolahraga',
+                'makanSehat': '🍎 Makan Sehat', 'gemarBelajar': '📚 Gemar Belajar', 'bermasyarakat': '👨‍👩‍👧‍👦 Bermasyarakat',
+                'tidurCepat': '😴 Tidur Cepat'
+            };
+
+            // Count habits
+            weekData.forEach(entry => {
+                if (habitCounts.hasOwnProperty(entry.habit)) {
+                    habitCounts[entry.habit]++;
+                }
+            });
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-2xl font-bold mb-4">📝 Laporan Mingguan</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><strong>Nama Siswa:</strong> ${student.name}</div>
+                        <div><strong>Kelas:</strong> ${student.class}</div>
+                        <div><strong>Periode:</strong> ${new Date(startDate).toLocaleDateString('id-ID')} - ${new Date(endDate).toLocaleDateString('id-ID')}</div>
+                        <div><strong>Total Entri:</strong> ${weekData.length}</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            `;
+
+            Object.keys(habitCounts).forEach(habit => {
+                const count = habitCounts[habit];
+                const percentage = Math.round((count / 7) * 100);
+                const gradeClass = percentage >= 80 ? 'grade-excellent' : percentage >= 60 ? 'grade-good' : 'grade-poor';
+                
+                reportHTML += `
+                    <div class="border rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="font-semibold">${habitNames[habit]}</h5>
+                            <span class="${gradeClass} text-white px-2 py-1 rounded text-sm">${count}/7 hari</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">${percentage}% tercapai</p>
+                    </div>
+                `;
+            });
+
+            reportHTML += '</div>';
+            document.getElementById('studentReportContent').innerHTML = reportHTML;
+        }
+
+        function generateStudentMonthlyReport() {
+            if (!window.selectedStudentForReport) return;
+            
+            const student = window.selectedStudentForReport;
+            const journalKey = `journal_${student.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            // Get current month
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth() + 1;
+            const daysInMonth = new Date(year, month, 0).getDate();
+            
+            // Filter data by month
+            const monthData = journalData.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+            });
+
+            const habitCounts = {
+                'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+            };
+
+            const habitNames = {
+                'bangunPagi': '☀️ Bangun Pagi', 'beribadah': '🙏 Beribadah', 'berolahraga': '🏃 Berolahraga',
+                'makanSehat': '🍎 Makan Sehat', 'gemarBelajar': '📚 Gemar Belajar', 'bermasyarakat': '👨‍👩‍👧‍👦 Bermasyarakat',
+                'tidurCepat': '😴 Tidur Cepat'
+            };
+
+            // Count habits
+            monthData.forEach(entry => {
+                if (habitCounts.hasOwnProperty(entry.habit)) {
+                    habitCounts[entry.habit]++;
+                }
+            });
+
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-2xl font-bold mb-4">📈 Laporan Bulanan</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><strong>Nama:</strong> ${student.name}</div>
+                        <div><strong>Kelas:</strong> ${student.class}</div>
+                        <div><strong>Bulan:</strong> ${monthNames[month-1]} ${year}</div>
+                        <div><strong>Total Hari dalam Bulan:</strong> ${daysInMonth} hari</div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300 mb-6">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-gray-300 p-3 text-left">Kebiasaan</th>
+                                <th class="border border-gray-300 p-3">Tercapai</th>
+                                <th class="border border-gray-300 p-3">Persentase</th>
+                                <th class="border border-gray-300 p-3">Predikat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            Object.keys(habitCounts).forEach(habit => {
+                const count = habitCounts[habit];
+                const percentage = Math.round((count / daysInMonth) * 100);
+                let predikat = '';
+                let predClass = '';
+                
+                if (percentage >= 80) {
+                    predikat = '🌟 Baik';
+                    predClass = 'grade-excellent';
+                } else if (percentage >= 60) {
+                    predikat = '⚠️ Cukup';
+                    predClass = 'grade-good';
+                } else {
+                    predikat = '❌ Kurang';
+                    predClass = 'grade-poor';
+                }
+                
+                reportHTML += `
+                    <tr>
+                        <td class="border border-gray-300 p-3">${habitNames[habit]}</td>
+                        <td class="border border-gray-300 p-3 text-center">${count}/${daysInMonth}</td>
+                        <td class="border border-gray-300 p-3 text-center">${percentage}%</td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            <span class="${predClass} text-white px-2 py-1 rounded text-sm">${predikat}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            reportHTML += '</tbody></table></div>';
+            document.getElementById('studentReportContent').innerHTML = reportHTML;
+        }
+
+        function generateStudentHabitReport() {
+            if (!window.selectedStudentForReport) return;
+            
+            const student = window.selectedStudentForReport;
+            const journalKey = `journal_${student.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            // Get current month
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth() + 1;
+            const daysInMonth = new Date(year, month, 0).getDate();
+            
+            // Filter data by month
+            const monthData = journalData.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getFullYear() == year && entryDate.getMonth() == month - 1;
+            });
+
+            const habitCounts = {
+                'bangunPagi': 0, 'beribadah': 0, 'berolahraga': 0, 'makanSehat': 0,
+                'gemarBelajar': 0, 'bermasyarakat': 0, 'tidurCepat': 0
+            };
+
+            const habitNames = {
+                'bangunPagi': 'Bangun Pagi', 'beribadah': 'Beribadah', 'berolahraga': 'Berolahraga',
+                'makanSehat': 'Makan Sehat', 'gemarBelajar': 'Gemar Belajar', 'bermasyarakat': 'Bermasyarakat',
+                'tidurCepat': 'Tidur Cepat'
+            };
+
+            const habitIcons = {
+                'bangunPagi': '☀️', 'beribadah': '🙏', 'berolahraga': '🏃', 'makanSehat': '🍎',
+                'gemarBelajar': '📚', 'bermasyarakat': '👨‍👩‍👧‍👦', 'tidurCepat': '😴'
+            };
+
+            const habitComments = {
+                'bangunPagi': ['Rajin bangun pagi, contoh baik untuk teman!', 'Perlu lebih konsisten bangun pagi', 'Tingkatkan kedisiplinan bangun pagi'],
+                'beribadah': ['Rajin beribadah, semangat!', 'Perlu lebih konsisten dalam beribadah', 'Tingkatkan konsistensi ibadah'],
+                'berolahraga': ['Rajin berolahraga, tubuh sehat!', 'Perlu tingkatkan konsistensi olahraga', 'Perbanyak aktivitas fisik'],
+                'makanSehat': ['Pola makan sehat terjaga!', 'Perlu lebih banyak makan sayur dan buah', 'Perbanyak makan sayur dan buah ya!'],
+                'gemarBelajar': ['Belajar rutin, hasilnya terlihat di tugas', 'Perlu lebih konsisten dalam belajar', 'Tingkatkan semangat belajar'],
+                'bermasyarakat': ['Sangat peduli terhadap orang lain', 'Perlu lebih aktif dalam kegiatan sosial', 'Tingkatkan kepedulian sosial'],
+                'tidurCepat': ['Disiplin waktu tidur terjaga!', 'Perlu lebih disiplin waktu tidur', 'Atur waktu tidur lebih baik']
+            };
+
+            // Count habits
+            monthData.forEach(entry => {
+                if (habitCounts.hasOwnProperty(entry.habit)) {
+                    habitCounts[entry.habit]++;
+                }
+            });
+
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            let reportHTML = `
+                <div class="report-card rounded-2xl p-6 mb-6">
+                    <h4 class="text-3xl font-bold mb-4 text-center">🎓 RAPOR KEBIASAAN BULANAN</h4>
+                    <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div><strong>Nama Siswa:</strong> ${student.name}</div>
+                        <div><strong>Kelas:</strong> ${student.class}</div>
+                        <div><strong>Bulan:</strong> ${monthNames[month-1]} ${year}</div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                                <th class="border border-gray-300 p-3">No</th>
+                                <th class="border border-gray-300 p-3">Kebiasaan</th>
+                                <th class="border border-gray-300 p-3">Pencapaian</th>
+                                <th class="border border-gray-300 p-3">Predikat</th>
+                                <th class="border border-gray-300 p-3">Komentar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            let no = 1;
+            Object.keys(habitCounts).forEach(habit => {
+                const count = habitCounts[habit];
+                const percentage = Math.round((count / daysInMonth) * 100);
+                let predikat = '';
+                let predClass = '';
+                let commentIndex = 0;
+                
+                if (percentage >= 80) {
+                    predikat = '🌟 Baik';
+                    predClass = 'grade-excellent';
+                    commentIndex = 0;
+                } else if (percentage >= 60) {
+                    predikat = '⚠️ Cukup';
+                    predClass = 'grade-good';
+                    commentIndex = 1;
+                } else {
+                    predikat = '❌ Kurang';
+                    predClass = 'grade-poor';
+                    commentIndex = 2;
+                }
+                
+                reportHTML += `
+                    <tr class="${no % 2 === 0 ? 'bg-gray-50' : 'bg-white'}">
+                        <td class="border border-gray-300 p-3 text-center font-bold">${no}</td>
+                        <td class="border border-gray-300 p-3">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-2">${habitIcons[habit]}</span>
+                                <span class="font-semibold">${habitNames[habit]}</span>
+                            </div>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            <div class="font-bold text-lg">${count}/${daysInMonth}</div>
+                            <div class="text-sm text-gray-600">${percentage}%</div>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-center">
+                            <span class="${predClass} text-white px-3 py-1 rounded-full font-semibold">${predikat}</span>
+                        </td>
+                        <td class="border border-gray-300 p-3 text-sm italic">
+                            "${habitComments[habit][commentIndex]}"
+                        </td>
+                    </tr>
+                `;
+                no++;
+            });
+
+            reportHTML += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-gradient-to-r from-yellow-100 to-orange-100 border border-orange-200 rounded-lg p-6">
+                    <h5 class="font-bold mb-3 text-lg">✨ Komentar Guru:</h5>
+                    <textarea class="w-full p-3 border border-gray-300 rounded-lg" rows="3" placeholder="Masukkan komentar untuk siswa...">${student.name} sudah menunjukkan kemajuan yang baik dalam membangun kebiasaan positif. Tetap semangat dan konsisten dalam menjalankan 7 kebiasaan anak Indonesia hebat!</textarea>
+                </div>
+            `;
+
+            document.getElementById('studentReportContent').innerHTML = reportHTML;
+        }
+
+        function exportStudentData() {
+            if (!window.selectedStudentForReport) return;
+            
+            const student = window.selectedStudentForReport;
+            const journalKey = `journal_${student.id}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+
+            const ws_data = [
+                ['Data Jurnal Siswa - JurnalKu'],
+                ['Nama', student.name],
+                ['Kelas', student.class],
+                ['Tanggal Export', new Date().toLocaleDateString('id-ID')],
+                ['Total Entri', journalData.length],
+                [],
+                ['Tanggal', 'Kebiasaan', 'Detail']
+            ];
+
+            journalData.forEach(entry => {
+                ws_data.push([
+                    new Date(entry.date).toLocaleDateString('id-ID'),
+                    entry.habit,
+                    JSON.stringify(entry.data)
+                ]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa');
+            
+            XLSX.writeFile(wb, `Data_${student.name}_${student.class}_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // Teacher functions
+        function loadStudentRecapData() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const students = users.filter(u => u.type === 'student');
+            
+            let recapHTML = '';
+            
+            if (students.length === 0) {
+                recapHTML = '<p class="text-gray-500 text-center py-8">Belum ada siswa yang terdaftar</p>';
+            } else {
+                recapHTML = `
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-gray-300 p-2">Nama Siswa</th>
+                                <th class="border border-gray-300 p-2">Kelas</th>
+                                <th class="border border-gray-300 p-2">Total Entri</th>
+                                <th class="border border-gray-300 p-2">Entri Terakhir</th>
+                                <th class="border border-gray-300 p-2">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                students.forEach(student => {
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    const lastEntry = journalData.length > 0 ? journalData[journalData.length - 1] : null;
+                    
+                    recapHTML += `
+                        <tr>
+                            <td class="border border-gray-300 p-2">${student.name}</td>
+                            <td class="border border-gray-300 p-2">${student.class}</td>
+                            <td class="border border-gray-300 p-2">${journalData.length}</td>
+                            <td class="border border-gray-300 p-2">
+                                ${lastEntry ? new Date(lastEntry.timestamp).toLocaleDateString('id-ID') : 'Belum ada'}
+                            </td>
+                            <td class="border border-gray-300 p-2">
+                                <div class="flex gap-1">
+                                    <button onclick="viewStudentDetail(${student.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-sm">
+                                        Detail
+                                    </button>
+                                    <button onclick="deleteStudent(${student.id}, '${student.name}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-sm">
+                                        Hapus
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                recapHTML += '</tbody></table>';
+            }
+            
+            document.getElementById('studentRecapData').innerHTML = recapHTML;
+        }
+
+        function filterByClass() {
+            const selectedClass = document.getElementById('classFilter').value;
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            let students = users.filter(u => u.type === 'student');
+            
+            if (selectedClass) {
+                students = students.filter(s => s.class === selectedClass);
+            }
+            
+            let recapHTML = '';
+            
+            if (students.length === 0) {
+                recapHTML = '<p class="text-gray-500 text-center py-8">Tidak ada siswa di kelas ini</p>';
+            } else {
+                recapHTML = `
+                    <table class="w-full border-collapse border border-gray-300">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-gray-300 p-2">Nama Siswa</th>
+                                <th class="border border-gray-300 p-2">Kelas</th>
+                                <th class="border border-gray-300 p-2">Total Entri</th>
+                                <th class="border border-gray-300 p-2">Entri Terakhir</th>
+                                <th class="border border-gray-300 p-2">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                students.forEach(student => {
+                    const journalKey = `journal_${student.id}`;
+                    const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+                    const lastEntry = journalData.length > 0 ? journalData[journalData.length - 1] : null;
+                    
+                    recapHTML += `
+                        <tr>
+                            <td class="border border-gray-300 p-2">${student.name}</td>
+                            <td class="border border-gray-300 p-2">${student.class}</td>
+                            <td class="border border-gray-300 p-2">${journalData.length}</td>
+                            <td class="border border-gray-300 p-2">
+                                ${lastEntry ? new Date(lastEntry.timestamp).toLocaleDateString('id-ID') : 'Belum ada'}
+                            </td>
+                            <td class="border border-gray-300 p-2">
+                                <div class="flex gap-1">
+                                    <button onclick="viewStudentDetail(${student.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-sm">
+                                        Detail
+                                    </button>
+                                    <button onclick="deleteStudent(${student.id}, '${student.name}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-sm">
+                                        Hapus
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                recapHTML += '</tbody></table>';
+            }
+            
+            document.getElementById('studentRecapData').innerHTML = recapHTML;
+        }
+
+        function viewStudentDetail(studentId) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const student = users.find(u => u.id === studentId);
+            
+            if (!student) return;
+            
+            const journalKey = `journal_${studentId}`;
+            const journalData = JSON.parse(localStorage.getItem(journalKey) || '[]');
+            
+            const habitNames = {
+                'bangunPagi': '☀️ Bangun Pagi',
+                'beribadah': '🙏 Beribadah',
+                'berolahraga': '🏃 Berolahraga',
+                'makanSehat': '🍎 Makan Sehat',
+                'gemarBelajar': '📚 Gemar Belajar',
+                'bermasyarakat': '👨‍👩‍👧‍👦 Bermasyarakat',
+                'tidurCepat': '😴 Tidur Cepat'
+            };
+            
+            let detailHTML = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold text-gray-800">Detail Jurnal - ${student.name}</h3>
+                            <button onclick="closeStudentDetail()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <p><strong>Kelas:</strong> ${student.class}</p>
+                            <p><strong>Total Entri:</strong> ${journalData.length}</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+            `;
+            
+            if (journalData.length === 0) {
+                detailHTML += '<p class="text-gray-500 text-center py-8">Belum ada jurnal yang dibuat</p>';
+            } else {
+                journalData.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                journalData.forEach(entry => {
+                    detailHTML += `
+                        <div class="border rounded-lg p-4 bg-gray-50">
+                            <div class="flex justify-between items-center mb-2">
+                                <h5 class="font-semibold text-lg">${habitNames[entry.habit]}</h5>
+                                <span class="text-sm text-gray-500">${new Date(entry.date).toLocaleDateString('id-ID')}</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                ${formatJournalData(entry.data)}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            detailHTML += `
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', detailHTML);
+        }
+
+        function closeStudentDetail() {
+            const modal = document.querySelector('.fixed.inset-0.bg-black.bg-opacity-50');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Initialize app when page loads
+        window.addEventListener('load', initApp);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97abb19dc79cdf83',t:'MTc1NzEzNzg3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
